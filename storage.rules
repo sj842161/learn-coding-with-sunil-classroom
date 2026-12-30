@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules — Learn Coding with Sunil – Online Classroom
+// Enforces authentication, role-based access via Firestore user roles,
+// strict file-type validation, and upload size limits.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userRole() == 'admin';
+    }
+
+    function isTeacher() {
+      return isSignedIn() && (userRole() == 'teacher' || userRole() == 'admin');
+    }
+
+    function isAllowedMaterialType() {
+      return request.resource.contentType.matches('application/pdf')
+        || request.resource.contentType.matches('text/plain')
+        || request.resource.contentType.matches('text/markdown')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\..*')
+        || request.resource.contentType.matches('application/zip')
+        || request.resource.contentType.matches('image/(png|jpeg|webp)');
+    }
+
+    function isAllowedVideoType() {
+      return request.resource.contentType.matches('video/(mp4|webm|ogg|quicktime)');
+    }
+
+    function isAllowedHomeworkType() {
+      return request.resource.contentType.matches('application/pdf')
+        || request.resource.contentType.matches('text/plain')
+        || request.resource.contentType.matches('application/zip')
+        || request.resource.contentType.matches('image/(png|jpeg|webp)')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\..*');
+    }
+
+    // Study materials (Notes / PDFs) — teachers/admins upload, signed-in users download
+    match /materials/{courseId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isTeacher()
+        && request.resource.size > 0
+        && request.resource.size <= 25 * 1024 * 1024
+        && isAllowedMaterialType();
+      allow delete: if isTeacher();
+    }
+
+    // Recorded lectures — teachers/admins upload (up to 500 MB), signed-in users watch
+    match /recordings/{courseId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isTeacher()
+        && request.resource.size > 0
+        && request.resource.size <= 500 * 1024 * 1024
+        && isAllowedVideoType();
+      allow delete: if isTeacher();
+    }
+
+    // Student homework submissions — student writes to own folder only
+    match /homework/{studentId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == studentId || isTeacher());
+      allow create: if isSignedIn()
+        && request.auth.uid == studentId
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024
+        && isAllowedHomeworkType();
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == studentId);
+    }
+
+    // Custom masks are stored locally in IndexedDB by default for maximum privacy.
+    // Raw webcam video is NEVER uploaded or stored in Firebase Storage.
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

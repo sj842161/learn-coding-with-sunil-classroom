@@ -1,91 +1,85 @@
-# SJ Face Mask Studio V3 ULTIMATE
+# Learn Coding with Sunil – Online Classroom
 
-**Create Your Identity.**  
-Powered by **Learn Coding with Sunil** • Founder: **Sunil Sanjay Jadhav** • *Code • Learn • Grow*
+**Founder:** Sunil Sanjay Jadhav  
+**Tagline:** Code • Learn • Grow
 
-A complete, modular, local-first AI-powered Face Mask and Video Editing Web Application featuring real **MediaPipe Face Landmarker** tracking, 7 handcrafted transparent SVG masks, IndexedDB custom PNG mask importing, continuous video face tracking, timeline trimming, cyberpunk visual effects, Web Audio API mixing, and verified `MediaRecorder` export.
+A responsive, privacy-first online coding classroom web application featuring real-time **WebRTC** video conferencing, screen sharing, **MediaPipe Face Landmarker** Black Ninja Mask tracking, role-based Student/Teacher/Admin dashboards, and **Firebase** Authentication, Firestore, and Storage integration.
+
+> The original **SJ Face Mask Studio V3** tool is preserved at `studio.html`.
 
 ---
 
-## Project Structure
+## Project Structure & File Explanations
 
 ```text
 SJ-Face-Mask-Studio-V3/
-├── index.html
-├── style.css
-├── script.js
-├── config.js
+├── index.html                  # Landing page (branding, Black Ninja Mask showcase, 8 courses, founder)
+├── login.html                  # Accessible Login (Email/Password, Google Sign-In when Firebase live)
+├── register.html               # Student Registration (strictly assigns 'student' role)
+├── courses.html                # All 8 courses with search, category filters, syllabus modal & enroll
+├── dashboard.html              # Unified Student, Teacher & Admin dashboard with responsive sidebar
+├── classroom.html              # Live WebRTC Classroom + Pre-join Black Ninja Mask privacy lobby
+├── studio.html                 # Preserved SJ Face Mask Studio V3 video/mask editor
+├── css/
+│   └── style.css               # Blue + Black tech design system, dark/light mode, responsive grid
 ├── js/
-│   ├── face-engine.js      # MediaPipe FaceLandmarker (GPU/CPU fallback, VIDEO & IMAGE modes)
-│   ├── face-tracking.js    # Multi-face ID tracking, smoothing, yaw/pitch/roll & landmark HUD
-│   ├── camera.js           # WebRTC front/back camera manager & PNG snapshot export
-│   ├── video-editor.js     # Continuous per-frame AI video tracking & playback engine
-│   ├── timeline.js         # Interactive scrubber, thumbnail filmstrip & trim handles
-│   ├── mask-engine.js      # Built-in + IndexedDB custom masks, tinting, glow & alignment
-│   ├── effects.js          # Neon glow, cyberpunk, RGB split, glitch, blur & color filters
-│   ├── audio-engine.js     # Web Audio API mixer, live visualizer & export audio stream
-│   └── export-engine.js    # Real MediaRecorder codec probing (WebM / MP4 if available)
+│   ├── app.js                  # Shared utilities, XSS escaping, icons, seed courses, validation, toasts
+│   ├── firebase.js             # Dual-mode backend (Firebase v10 modular SDK OR Local Preview Mode)
+│   ├── firebase-config.example.js  # Template for Firebase, STUN/TURN & optional WebSocket signaling
+│   ├── auth.js                 # Auth guards, RBAC helpers, open-redirect-safe login/register flows
+│   ├── face-mask.js            # Black Ninja Mask privacy pipeline (MediaPipe + Privacy Shield)
+│   ├── webrtc.js               # WebRTC mesh engine (Firestore / WebSocket / BroadcastChannel signaling)
+│   ├── dashboard.js            # Student, Teacher & Admin CRUD workflows
+│   ├── classroom.js            # Pre-join lobby, masked canvas stream publishing, chat, attendance
+│   ├── face-engine.js          # Existing MediaPipe FaceLandmarker wrapper (478 landmarks + blendshapes)
+│   └── face-tracking.js        # Existing One-Euro adaptive filter, pose & smoothing engine
 ├── assets/
-│   ├── masks/              # 7 transparent SVG masks calibrated for human facial landmarks
-│   ├── icons/              # SVG favicon
-│   └── logo/               # SJ hexagonal neon brand logo
-└── README.md
+│   ├── masks/
+│   │   ├── black-ninja-cloth.svg   # Plain matte-black cloth lower-face mask (eyes visible!)
+│   │   └── ...                     # Full tactical ninja, plain black, SJ signature & studio masks
+│   ├── logo/sj-logo.svg        # Hexagonal SJ brand logo
+│   └── icons/favicon.svg       # SVG favicon
+├── server/
+│   └── signaling-server.js     # Optional standalone Node.js WebSocket signaling server (ws)
+├── firestore.rules             # Production least-privilege Firestore Security Rules
+├── firestore.indexes.json      # Firestore composite indexes
+├── storage.rules               # Role-based + MIME/size-validated Storage Security Rules
+├── firebase.json               # Firebase Hosting, Firestore & Storage CLI config
+└── docs/
+    └── SETUP.md                # Detailed Firebase, TURN, local & Android/Desktop testing guide
 ```
 
 ---
 
-## Features
+## Quick Start (Local Development)
 
-1. **Real AI Face Engine (`face-engine.js`, `face-tracking.js`)**
-   - Uses Google **MediaPipe Face Landmarker** (`@mediapipe/tasks-vision`) with automatic GPU → CPU fallback.
-   - Multi-face tracking (1–4 faces configurable), persistent track IDs, EMA smoothing, yaw/pitch/roll perspective foreshortening.
-   - Zero simulated face tracking: reports real initialization, offline, and camera permission errors.
-2. **Live Face Studio (`camera.js`)**
-   - Start/Stop camera, Front/Back camera switching, real-time mask overlay, **Test on Photo**, PNG screenshot capture, and live recording.
-3. **Video Editor & Timeline (`video-editor.js`, `timeline.js`)**
-   - Upload & validate MP4, WebM, MOV, OGG, or MKV videos (up to 500 MB).
-   - Continuous face detection across every video frame (not just frame 1).
-   - Thumbnail filmstrip, draggable playhead, Trim Start / Trim End handles, speed selector, step frame, loop toggle.
-4. **Mask Gallery & Custom Mask Studio (`mask-engine.js`)**
-   - 7 built-in masks: *SJ Signature Mask*, *Black Ninja Mask*, *Cyberpunk LED Mask*, *Plain Black Full Face Mask*, *Robot Mask*, *Futuristic Blue Mask*, *Neon Tech Mask*.
-   - Import custom transparent PNG/WebP/SVG masks (validated <= 10 MB) saved locally in **IndexedDB**.
-   - Full customization: Size, Position X/Y, Rotation, Opacity, Color Tint & Swatches, LED Glow, Brightness, Horizontal Alignment, Flip, 3D perspective, Reset.
-5. **Effects Studio (`effects.js`)**
-   - Blue Neon Glow, Cyberpunk Effect, RGB Split, Digital Glitch, Futuristic Lighting, Background Blur (face-oval cutout), 7 Color Filters, CRT Scanlines.
-6. **Audio Studio (`audio-engine.js`)**
-   - Upload background music (MP3, WAV, OGG, M4A, AAC), independent original/music volume, start offset, loop, mute, real-time FFT spectrum visualizer, and A/V sync.
-7. **Export Studio (`export-engine.js`)**
-   - Probes `MediaRecorder.isTypeSupported()` directly in the browser.
-   - Exports WebM by default, and **MP4 only when a compatible browser encoder is actually available**.
-   - Resolution (`Source`, `1080p`, `720p`, `480p`), Quality/Bitrate, FPS, real progress bar, Cancel, and non-empty Blob verification before showing Download.
+Because the app uses ES modules (`type="module"`), `getUserMedia`, and MediaPipe WASM, serve it over `http://localhost` (not `file://`):
 
----
-
-## How to Run Locally
-
-Because the application uses ES modules (`type="module"`), WebRTC camera access (`getUserMedia`), and MediaPipe WASM, serve it over `http://localhost` (not `file://`).
-
-### Option 1: Python 3
 ```bash
-cd SJ-Face-Mask-Studio-V3
 python3 -m http.server 8080
 ```
-Open `http://localhost:8080` in Chrome, Edge, Firefox, or Safari.
+Open `http://localhost:8080` in Chrome or Edge.
 
-### Option 2: Node.js (`npx serve`)
-```bash
-cd SJ-Face-Mask-Studio-V3
-npx serve -l 8080 .
-```
+### Local Preview Mode (Before Connecting Firebase)
+- Works out-of-the-box with zero console errors using browser `localStorage` + `IndexedDB` (for uploaded PDFs/videos/custom masks) and `BroadcastChannel` (for real cross-tab WebRTC classroom testing on the same device).
+- Demo accounts shown on `login.html` ONLY when Firebase is not configured:
+  - **Teacher / Admin:** `sunil@learncodingwithsunil.local` / `Sunil@2026`
+  - **Student:** `student@learncodingwithsunil.local` / `Student@2026`
 
-### Android Mobile / Tablet Testing
-- Connect to the same Wi-Fi network and serve over HTTPS (required by mobile browsers for `getUserMedia` camera access outside `localhost`), or use Chrome port forwarding (`chrome://inspect`) to access `http://localhost:8080` on Android.
+### Connecting Production Firebase
+See [`docs/SETUP.md`](./docs/SETUP.md) for full step-by-step instructions covering:
+- Copying `js/firebase-config.example.js` → `js/firebase-config.js`
+- Enabling Firebase Authentication, Firestore, and Storage
+- Deploying `firestore.rules` and `storage.rules`
+- Promoting the first Admin account securely
+- Configuring STUN/TURN (`coturn`) and optional WebSocket signaling for cross-network Android 4G/5G ↔ Wi-Fi classes.
 
 ---
 
-## Privacy & Security
+## Black Ninja Mask Privacy Architecture
 
-- All camera streams, uploaded videos, audio tracks, AI inference, and exports stay **100% inside your browser**.
-- Zero API keys or secrets are embedded in frontend code.
-- Custom masks are saved locally in IndexedDB; preferences are saved in LocalStorage and can be cleared anytime in **Settings**.
-- *Note*: Loading MediaPipe Face Landmarker requires internet access the first time to fetch the official WASM runtime and `.task` model from jsDelivr / Google Cloud Storage.
+1. The raw webcam stream is attached **only** to a detached offscreen `<video>` element.
+2. MediaPipe Face Landmarker detects 478 landmarks + blendshapes **locally in the browser**.
+3. The plain matte-black cloth Ninja Mask covers the **nose, mouth, and chin** while keeping **eyes visible**, locked to actual jaw/cheek/nose landmarks and smoothed with a One-Euro filter.
+4. **Fail-Safe Shield:** If MediaPipe is loading, errored, or loses face detection (> 260ms grace), the canvas displays a dark Privacy Shield placeholder — **never** the unfiltered webcam frame.
+5. Only `outputCanvas.captureStream(30)` is published to WebRTC. The original camera feed is **never recorded or uploaded**.

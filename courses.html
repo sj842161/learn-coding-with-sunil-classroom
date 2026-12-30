@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Courses | Learn Coding with Sunil – Online Classroom</title>
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="backend-mode-banner" hidden></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="SJ Logo" width="38" height="38">
+        <span class="brand-text">
+          <span class="brand-name">Learn Coding with Sunil</span>
+          <span class="brand-sub">Code • Learn • Grow</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links aria-label="Primary Navigation">
+        <a href="./index.html">Home</a>
+        <a class="active" href="./courses.html">Courses</a>
+        <a href="./classroom.html">Live Classroom</a>
+        <a href="./studio.html">Mask Studio V3</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch theme"></button>
+        <div class="flex items-center gap-2" data-nav-auth>
+          <a class="btn btn-secondary btn-sm hide-mobile" href="./login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="./register.html">Join Class</a>
+        </div>
+        <button class="btn btn-ghost btn-icon mobile-menu-btn" type="button" data-mobile-menu aria-expanded="false" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="section-header">
+      <span class="section-kicker">Learn Coding with Sunil</span>
+      <h1>All Coding Courses</h1>
+      <p>Structured live-class curriculum across core programming, full-stack web engineering, and applied artificial intelligence.</p>
+    </div>
+
+    <search>
+      <div class="filter-bar mb-2">
+        <label for="course-search" class="visually-hidden">Search courses</label>
+        <input type="search" id="course-search" placeholder="Search C, C++, Python, Java, Web, AI…">
+        <div class="pill-group" id="course-category-pills" role="group" aria-label="Filter by category"></div>
+      </div>
+    </search>
+
+    <div class="grid-3 mt-4" id="courses-grid"></div>
+  </main>
+
+  <dialog id="syllabus-dialog" closedby="any" aria-labelledby="syllabus-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="syllabus-title">Course Syllabus</h2>
+        <p id="syllabus-meta" class="text-sm text-secondary mt-2"></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog aria-label="Close syllabus">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p id="syllabus-summary"></p>
+      <div>
+        <h3 class="mb-2">Modules Covered</h3>
+        <ol id="syllabus-modules" style="margin:0;padding-left:20px;display:grid;gap:8px;color:var(--text-secondary)"></ol>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" data-close-dialog>Close</button>
+      <button type="button" class="btn btn-primary" id="syllabus-enroll-btn">Enroll / Start</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> Learn Coding with Sunil – Online Classroom</span>
+      <span>Founder: Sunil Sanjay Jadhav • Code • Learn • Grow</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { escapeHtml, initCommonUI, initFooterYear, showToast } from './js/app.js';
+    import { listCourses, toggleCourseEnrollment } from './js/firebase.js';
+    import { hydratePublicNavAuth } from './js/auth.js';
+
+    initCommonUI();
+    initFooterYear();
+
+    let currentUser = await hydratePublicNavAuth();
+    let courses = await listCourses();
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let selectedCourse = null;
+
+    const categories = ['All', ...new Set(courses.map((c) => c.category || 'Core'))];
+    const pillBox = document.getElementById('course-category-pills');
+    const grid = document.getElementById('courses-grid');
+    const searchInput = document.getElementById('course-search');
+    const dlg = document.getElementById('syllabus-dialog');
+    const enrollBtn = document.getElementById('syllabus-enroll-btn');
+
+    function renderPills() {
+      pillBox.innerHTML = categories.map((cat) => `
+        <button type="button" class="pill-btn ${cat === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+      `).join('');
+      pillBox.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderPills();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const q = searchQuery.toLowerCase();
+      const filtered = courses.filter((c) => {
+        const catOk = activeCategory === 'All' || c.category === activeCategory;
+        const textOk = !q || `${c.title} ${c.summary} ${c.category} ${(c.modules || []).join(' ')}`.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>No courses match your filter</h3><p>Try clearing the search box or switching category.</p></div>';
+        return;
+      }
+
+      const enrolled = currentUser?.enrolledCourses || [];
+      grid.innerHTML = filtered.map((c) => {
+        const isEnrolled = enrolled.includes(c.id);
+        return `
+          <article class="card card-interactive course-card" id="${escapeHtml(c.slug || c.id)}">
+            <div class="flex items-center justify-between">
+              <div class="course-icon" aria-hidden="true">${escapeHtml(c.code || c.title.slice(0, 2).toUpperCase())}</div>
+              ${isEnrolled ? '<span class="badge badge-success">Enrolled</span>' : `<span class="badge badge-info">${escapeHtml(c.level)}</span>`}
+            </div>
+            <h3>${escapeHtml(c.title)}</h3>
+            <p class="text-sm">${escapeHtml(c.summary)}</p>
+            <div class="course-meta">
+              <span class="badge">${escapeHtml(c.duration)}</span>
+              <span class="badge">${escapeHtml(c.lessonsCount || 20)} lessons</span>
+              <span class="badge">${escapeHtml(c.category)}</span>
+            </div>
+            <div class="course-actions">
+              <button type="button" class="btn btn-secondary btn-sm" style="flex:1" data-syllabus="${escapeHtml(c.id)}">Syllabus</button>
+              <button type="button" class="btn ${isEnrolled ? 'btn-ghost' : 'btn-primary'} btn-sm" style="flex:1" data-enroll="${escapeHtml(c.id)}">
+                ${isEnrolled ? 'Enrolled ✓' : 'Enroll'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-syllabus]').forEach((btn) => {
+        btn.addEventListener('click', () => openSyllabus(btn.dataset.syllabus));
+      });
+      grid.querySelectorAll('[data-enroll]').forEach((btn) => {
+        btn.addEventListener('click', () => handleEnroll(btn.dataset.enroll));
+      });
+    }
+
+    function openSyllabus(courseId) {
+      const c = courses.find((x) => x.id === courseId);
+      if (!c) return;
+      selectedCourse = c;
+      document.getElementById('syllabus-title').textContent = c.title;
+      document.getElementById('syllabus-meta').textContent = `${c.category} • ${c.level} • ${c.duration} • Instructor: ${c.instructorName || 'Sunil Sanjay Jadhav'}`;
+      document.getElementById('syllabus-summary').textContent = c.summary;
+      document.getElementById('syllabus-modules').innerHTML = (c.modules || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('');
+      const isEnrolled = currentUser?.enrolledCourses?.includes(c.id);
+      enrollBtn.textContent = isEnrolled ? 'Unenroll' : 'Enroll Now';
+      dlg.showModal();
+    }
+
+    async function handleEnroll(courseId) {
+      if (!currentUser) {
+        showToast('Please login or register first to enroll in a course.', 'info');
+        window.location.href = `./login.html?next=${encodeURIComponent('./courses.html#' + courseId)}`;
+        return;
+      }
+      const next = await toggleCourseEnrollment(currentUser.uid, courseId);
+      currentUser.enrolledCourses = next;
+      const nowEnrolled = next.includes(courseId);
+      showToast(nowEnrolled ? 'Enrolled in course!' : 'Removed from enrolled courses.', nowEnrolled ? 'success' : 'info');
+      renderGrid();
+      if (dlg.open && selectedCourse?.id === courseId) {
+        enrollBtn.textContent = nowEnrolled ? 'Unenroll' : 'Enroll Now';
+      }
+    }
+
+    enrollBtn.addEventListener('click', () => {
+      if (selectedCourse) handleEnroll(selectedCourse.id);
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    renderPills();
+    renderGrid();
+  </script>
+</body>
+</html>

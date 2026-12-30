@@ -1,988 +1,255 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#05080f">
-  <meta name="description" content="SJ Face Mask Studio V3 ULTIMATE — Real-time AI face mask tracking, video editing, cyberpunk effects, audio mixing, and local browser export. Powered by Learn Coding with Sunil.">
-  <title>SJ Face Mask Studio V3 ULTIMATE — Create Your Identity.</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
-  <link rel="manifest" href="./manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Learn Coding with Sunil – Online Classroom. Live interactive coding classes in C, C++, Python, Java, Web Development, HTML & CSS, JavaScript, and AI with privacy-first Black Ninja Mask camera tracking.">
+  <title>Learn Coding with Sunil – Online Classroom | Code • Learn • Grow</title>
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <div class="app-shell" id="app-shell">
-    <!-- Top Bar (always visible on mobile/tablet, compact status bar on desktop) -->
-    <header class="topbar" id="topbar">
-      <div class="topbar-left">
-        <button class="icon-btn mobile-menu-btn" id="drawer-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="topbar-brand-mobile">
-          <img src="./assets/logo/sj-logo.svg" alt="SJ Logo" width="28" height="28">
-          <span class="brand-wordmark">SJ STUDIO <span class="badge-mini">V3</span></span>
-        </div>
-        <div class="page-heading-wrap">
-          <h1 class="page-title" id="active-page-title">Home Dashboard</h1>
-          <p class="page-subtitle" id="active-page-subtitle">Create Your Identity.</p>
-        </div>
-      </div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="backend-mode-banner" hidden></div>
 
-      <div class="topbar-right">
-        <div class="status-chip" id="chip-ai-status" role="status" aria-live="polite" title="MediaPipe AI Face Engine status">
-          <span class="status-dot" data-state="idle"></span>
-          <span class="chip-label">AI: <strong id="topbar-ai-label">Standby</strong></span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Learn Coding with Sunil Home">
+        <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="SJ Logo" width="38" height="38">
+        <span class="brand-text">
+          <span class="brand-name">Learn Coding with Sunil</span>
+          <span class="brand-sub">Code • Learn • Grow</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" data-nav-links aria-label="Primary Navigation">
+        <a class="active" href="./index.html">Home</a>
+        <a href="./courses.html">Courses</a>
+        <a href="./classroom.html">Live Classroom</a>
+        <a href="./studio.html">Mask Studio V3</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch theme"></button>
+        <div class="flex items-center gap-2" data-nav-auth>
+          <a class="btn btn-secondary btn-sm hide-mobile" href="./login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="./register.html">Join Class</a>
         </div>
-        <div class="status-chip hide-sm" id="chip-active-mask" title="Currently selected face mask">
-          <span class="chip-label">Mask: <strong id="topbar-mask-label">SJ Signature</strong></span>
-        </div>
-        <button class="icon-btn hide-sm" id="btn-shortcuts" type="button" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-        <button class="btn btn-primary btn-sm" id="topbar-quick-live" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-          <span>Live Studio</span>
+        <button class="btn btn-ghost btn-icon mobile-menu-btn" type="button" data-mobile-menu aria-expanded="false" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Navigation Sidebar / Responsive Drawer -->
-    <div class="Drawer sidebar-shell" id="nav-drawer" aria-label="Primary Navigation">
-      <div class="Drawer-scroller">
-        <aside class="Drawer-sheet sidebar" id="sidebar">
-          <div class="sidebar-header">
-            <a href="#home" class="brand-lockup" data-nav="home">
-              <img src="./assets/logo/sj-logo.svg" alt="SJ Face Mask Studio Logo" class="brand-logo" width="44" height="44">
-              <div class="brand-meta">
-                <span class="brand-name">SJ FACE MASK</span>
-                <span class="brand-ver">STUDIO V3 ULTIMATE</span>
-              </div>
-            </a>
-            <button class="icon-btn drawer-close-btn" id="drawer-close" type="button" aria-label="Close navigation menu">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">Online Coding Classroom • Founder: Sunil Sanjay Jadhav</span>
+          <h1>Learn Real-World Coding Live. Build Your Future in Tech.</h1>
+          <p class="hero-lead">
+            Join interactive live classes powered by WebRTC screen sharing, real-time voice mentoring, structured notes, homework feedback, and our privacy-first <strong>Black Ninja Mask</strong> AI face tracking.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="./register.html">Start Learning Free</a>
+            <a class="btn btn-secondary btn-lg" href="./classroom.html">Enter Live Classroom</a>
+            <a class="btn btn-ghost btn-lg" href="./courses.html">Explore 8 Courses</a>
           </div>
+          <div class="hero-stats" aria-label="Platform highlights">
+            <div class="hero-stat">
+              <strong>8 Tracks</strong>
+              <span>C to Artificial Intelligence</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Live WebRTC</strong>
+              <span>Screen Share &amp; Chat</span>
+            </div>
+            <div class="hero-stat">
+              <strong>100% Local</strong>
+              <span>Masked Camera Privacy</span>
+            </div>
+          </div>
+        </div>
 
-          <nav class="sidebar-nav" aria-label="Studio Sections">
-            <span class="nav-group-label">Workspace</span>
-            <button class="nav-item active" type="button" data-nav="home" id="nav-home">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-              <span>Home Dashboard</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="live" id="nav-live">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-              <span>Live Face Studio</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="video" id="nav-video">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8l5 3-5 3V8z"/></svg>
-              <span>Video Editor</span>
-            </button>
-
-            <span class="nav-group-label">Identity &amp; Assets</span>
-            <button class="nav-item" type="button" data-nav="gallery" id="nav-gallery">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2C7 2 4 6 4 11c0 5.5 3.5 10.5 8 11 4.5-.5 8-5.5 8-11 0-5-3-9-8-9z"/><path d="M8.5 10h2M13.5 10h2M9.5 15c1.5 1.2 3.5 1.2 5 0"/></svg>
-              <span>Mask Gallery</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="custom" id="nav-custom">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-              <span>Custom Mask Studio</span>
-            </button>
-
-            <span class="nav-group-label">Post Production</span>
-            <button class="nav-item" type="button" data-nav="effects" id="nav-effects">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
-              <span>Effects Studio</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="audio" id="nav-audio">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span>Audio Studio</span>
-            </button>
-            <button class="nav-item" type="button" data-nav="export" id="nav-export">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-              <span>Export Studio</span>
-            </button>
-
-            <span class="nav-group-label">System</span>
-            <button class="nav-item" type="button" data-nav="settings" id="nav-settings">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              <span>Settings</span>
-            </button>
-          </nav>
-
-          <div class="sidebar-footer">
-            <div class="brand-credit">
-              <div class="credit-title">Learn Coding with Sunil</div>
-              <div class="credit-sub">Founder: Sunil Sanjay Jadhav</div>
-              <div class="credit-motto">Code • Learn • Grow</div>
+        <!-- Privacy Black Ninja Mask Showcase -->
+        <aside class="showcase-panel" aria-label="Black Ninja Mask privacy preview">
+          <div class="showcase-stage">
+            <div class="showcase-overlay-top">
+              <span class="badge badge-info">MediaPipe 478 Landmarks</span>
+              <span class="badge badge-success">Raw Feed Blocked</span>
+            </div>
+            <img class="showcase-mask-img" src="./assets/masks/black-ninja-cloth.svg" alt="Matte-black cloth Ninja Mask covering nose, mouth, and chin while keeping eyes visible" width="280" height="193">
+            <div class="showcase-overlay-bottom">
+              <span><strong>Black Ninja Mask</strong> • Active</span>
+              <span class="mono">Eyes Visible • Cloth Fit</span>
+            </div>
+          </div>
+          <div class="showcase-points">
+            <div class="showcase-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Covers nose, mouth &amp; chin</span>
+            </div>
+            <div class="showcase-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Tracks head tilt &amp; rotation</span>
+            </div>
+            <div class="showcase-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Custom PNG mask upload</span>
+            </div>
+            <div class="showcase-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Safe shield if tracking drops</span>
             </div>
           </div>
         </aside>
       </div>
-    </div>
+    </section>
 
-    <!-- Main Workspace Content -->
-    <main class="main-content" id="main-content">
-      <!-- ==================== VIEW: HOME DASHBOARD ==================== -->
-      <section class="view active" id="view-home" data-view="home" aria-label="Home Dashboard">
-        <div class="hero-card">
-          <div class="hero-body">
-            <div class="hero-eyebrow">Powered by Learn Coding with Sunil</div>
-            <h2 class="hero-title">SJ Face Mask Studio <span class="text-cyan">V3 ULTIMATE</span></h2>
-            <p class="hero-tagline">Create Your Identity.</p>
-            <p class="hero-desc">
-              Real-time AI face landmark tracking powered by MediaPipe Face Landmarker, precision 3D-aware mask alignment,
-              continuous video face tracking, cyberpunk visual effects, Web Audio mixing, and 100% local browser export.
+    <!-- Core Platform Features -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Platform Capabilities</span>
+          <h2>Built for Serious Online Coding Classes</h2>
+          <p>Everything Sunil and students need inside one responsive workspace — tested for Android mobile, tablet, and laptop browsers.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card card-interactive">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Black Ninja Mask Privacy</h3>
+            <p class="mt-2">All camera processing happens locally on your device via MediaPipe. Only the masked canvas stream is sent to WebRTC — never your unfiltered webcam feed.</p>
+          </article>
+          <article class="card card-interactive">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+            </div>
+            <h3>Live WebRTC Classes</h3>
+            <p class="mt-2">Crystal-clear voice lectures, HD screen sharing for live coding walkthroughs, real-time chat, attendance tracking, and private token-protected class links.</p>
+          </article>
+          <article class="card card-interactive">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>Notes, Homework &amp; Results</h3>
+            <p class="mt-2">Download PDFs and recorded lectures, submit validated coding assignments, track attendance history, and inspect test results from one dashboard.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Courses Preview -->
+    <section class="section">
+      <div class="container">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+          <div class="section-header" style="margin-bottom:0">
+            <span class="section-kicker">Structured Curriculum</span>
+            <h2>8 Practical Coding Courses</h2>
+          </div>
+          <a class="btn btn-secondary" href="./courses.html">View All Syllabus Details →</a>
+        </div>
+        <div class="grid-4 mt-4" id="home-courses-grid"></div>
+      </div>
+    </section>
+
+    <!-- Founder Section -->
+    <section class="section">
+      <div class="container">
+        <div class="founder-card">
+          <div class="founder-avatar">
+            <img src="./assets/logo/sj-logo.svg" alt="Learn Coding with Sunil Logo" width="68" height="68">
+          </div>
+          <div>
+            <span class="section-kicker">Founder &amp; Lead Instructor</span>
+            <h2>Sunil Sanjay Jadhav</h2>
+            <p class="mt-2">
+              Building accessible, practical coding education focused on strong fundamentals, live problem solving, and modern real-world software engineering — without distractions.
             </p>
-            <div class="hero-actions">
-              <button class="btn btn-primary" type="button" data-nav="live" id="hero-open-live">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                Launch Live Studio
-              </button>
-              <button class="btn btn-secondary" type="button" data-nav="video" id="hero-open-video">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                Open Video Editor
-              </button>
-              <button class="btn btn-ghost" type="button" id="btn-init-ai-home">
-                Initialize AI Engine
-              </button>
-            </div>
-          </div>
-          <div class="hero-visual" aria-hidden="true">
-            <div class="hero-mask-showcase">
-              <img src="./assets/masks/sj-signature.svg" alt="" id="hero-mask-preview" class="hero-mask-img">
+            <div class="flex flex-wrap gap-2 mt-3">
+              <span class="badge badge-info">Code • Learn • Grow</span>
+              <span class="badge">Live Mentorship</span>
+              <span class="badge">Privacy-First Teaching</span>
             </div>
           </div>
         </div>
-
-        <!-- Real-Time System Diagnostics Row -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-label">AI Face Engine</span>
-            <strong class="stat-value" id="dash-ai-status">Standby</strong>
-            <span class="stat-meta" id="dash-ai-detail">MediaPipe Face Landmarker</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Mask Library</span>
-            <strong class="stat-value" id="dash-mask-count">7 Built-in</strong>
-            <span class="stat-meta" id="dash-custom-mask-count">0 custom masks in IndexedDB</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Video Track Loaded</span>
-            <strong class="stat-value" id="dash-video-status">None</strong>
-            <span class="stat-meta" id="dash-video-meta">Upload in Video Editor</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Export Codecs</span>
-            <strong class="stat-value" id="dash-codec-status">Probing...</strong>
-            <span class="stat-meta" id="dash-codec-detail">MediaRecorder API check</span>
-          </div>
-        </div>
-
-        <!-- Studio Quick Access Grid -->
-        <div class="section-head">
-          <h3>Studio Modules</h3>
-          <span class="section-note">Local-first processing • Zero personal uploads</span>
-        </div>
-        <div class="module-grid">
-          <button class="module-card" type="button" data-nav="live">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-            </div>
-            <h4>Live Face Studio</h4>
-            <p>Front/back camera switching, multi-face tracking, live mask overlay &amp; PNG snapshots.</p>
-          </button>
-          <button class="module-card" type="button" data-nav="video">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M10 8l5 3-5 3V8zM8 21h8M12 17v4"/></svg>
-            </div>
-            <h4>Video Editor</h4>
-            <p>Trim timeline, track faces continuously through every frame, apply effects &amp; sync audio.</p>
-          </button>
-          <button class="module-card" type="button" data-nav="gallery">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2C7 2 4 6 4 11c0 5.5 3.5 10.5 8 11 4.5-.5 8-5.5 8-11 0-5-3-9-8-9z"/><path d="M8.5 10h2M13.5 10h2"/></svg>
-            </div>
-            <h4>Mask Gallery</h4>
-            <p>7 handcrafted masks including SJ Signature, Ninja, Cyberpunk LED, Robot &amp; Neon Tech.</p>
-          </button>
-          <button class="module-card" type="button" data-nav="custom">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>
-            </div>
-            <h4>Custom Mask Studio</h4>
-            <p>Import transparent PNG/WebP/SVG masks into IndexedDB &amp; tune size, glow, opacity &amp; tilt.</p>
-          </button>
-          <button class="module-card" type="button" data-nav="effects">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
-            </div>
-            <h4>Effects Studio</h4>
-            <p>Blue Neon Glow, Cyberpunk grade, RGB Split, Digital Glitch, Lighting &amp; Background Blur.</p>
-          </button>
-          <button class="module-card" type="button" data-nav="audio">
-            <div class="module-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            </div>
-            <h4>Audio Studio</h4>
-            <p>Mix background music with video audio using Web Audio API &amp; live frequency visualizer.</p>
-          </button>
-        </div>
-
-        <footer class="studio-footer">
-          <strong>SJ FACE MASK STUDIO V3 ULTIMATE</strong>
-          <span>•</span>
-          <span>Powered by Learn Coding with Sunil</span>
-          <span>•</span>
-          <span>Founder: Sunil Sanjay Jadhav</span>
-          <span>•</span>
-          <span class="text-cyan">Code • Learn • Grow</span>
-        </footer>
-      </section>
-
-      <!-- ==================== VIEW: LIVE FACE STUDIO ==================== -->
-      <section class="view" id="view-live" data-view="live" aria-label="Live Face Studio">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="canvas-stage" id="live-stage">
-              <video id="live-video" playsinline muted autoplay hidden></video>
-              <canvas id="live-canvas" width="1280" height="720"></canvas>
-
-              <div class="stage-empty" id="live-empty-state">
-                <img src="./assets/logo/sj-logo.svg" alt="" width="56" height="56" class="empty-logo">
-                <h3>Live Camera Ready</h3>
-                <p>Start your camera to activate real-time MediaPipe face landmark detection and automatic mask alignment.</p>
-                <div class="empty-actions">
-                  <button class="btn btn-primary" id="btn-live-start-empty" type="button">Start Camera</button>
-                  <button class="btn btn-secondary" id="btn-live-photo-test" type="button">Test on Photo</button>
-                  <input type="file" id="live-photo-input" accept="image/png,image/jpeg,image/webp" hidden>
-                </div>
-                <p class="privacy-micro">Camera frames are processed strictly inside your browser.</p>
-              </div>
-
-              <!-- Live Telemetry HUD -->
-              <div class="stage-hud" id="live-hud">
-                <div class="hud-pill"><span class="hud-key">FPS</span><span class="hud-val" id="live-hud-fps">0</span></div>
-                <div class="hud-pill"><span class="hud-key">FACES</span><span class="hud-val" id="live-hud-faces">0</span></div>
-                <div class="hud-pill"><span class="hud-key">AI</span><span class="hud-val" id="live-hud-ai">Idle</span></div>
-                <div class="hud-pill"><span class="hud-key">REC</span><span class="hud-val" id="live-hud-rec">OFF</span></div>
-              </div>
-
-              <div class="stage-banner" id="live-status-banner" hidden role="alert"></div>
-            </div>
-
-            <!-- Live Camera Control Bar -->
-            <div class="control-toolbar">
-              <div class="toolbar-group">
-                <button class="btn btn-primary" id="btn-cam-start" type="button">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <span>Start Camera</span>
-                </button>
-                <button class="btn btn-danger" id="btn-cam-stop" type="button" disabled>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
-                  <span>Stop</span>
-                </button>
-                <button class="btn btn-secondary" id="btn-cam-front" type="button" title="Use front-facing camera">Front</button>
-                <button class="btn btn-secondary" id="btn-cam-back" type="button" title="Use back-facing camera">Back</button>
-              </div>
-              <div class="toolbar-group">
-                <button class="btn btn-secondary" id="btn-live-screenshot" type="button" disabled>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                  <span>Screenshot</span>
-                </button>
-                <button class="btn btn-secondary" id="btn-live-record" type="button" disabled>
-                  <span class="rec-dot"></span>
-                  <span id="btn-live-record-label">Record</span>
-                </button>
-                <select id="live-camera-select" class="cam-device-select" aria-label="Select camera device" title="Select camera device"><option value="">Default Camera</option></select>
-                <button class="btn btn-ghost btn-sm" id="btn-live-landmarks" type="button" aria-pressed="false">Landmarks</button>
-                <button class="btn btn-ghost btn-sm" id="btn-live-mesh" type="button" aria-pressed="false">Mesh</button>
-                <button class="btn btn-ghost btn-sm" id="btn-live-guides" type="button" aria-pressed="false">Guides</button>
-              </div>
-            </div>
-
-            <!-- Quick Mask Carousel Strip -->
-            <div class="panel quick-mask-panel">
-              <div class="panel-head-inline">
-                <h4>Quick Mask Switcher</h4>
-                <div class="inline-actions">
-                  <button class="btn-link" type="button" id="btn-live-clear-mask">No Mask</button>
-                  <button class="btn-link" type="button" data-nav="gallery">Full Gallery →</button>
-                </div>
-              </div>
-              <div class="mask-strip" id="live-mask-strip" role="list"></div>
-            </div>
-          </div>
-
-          <!-- Right Inspector Panel -->
-          <aside class="inspector-panel">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Mask Alignment</h3>
-                <button class="btn-link" type="button" id="btn-reset-mask-live">Reset</button>
-              </div>
-              <div class="slider-stack" id="live-mask-controls"></div>
-            </div>
-
-            <div class="panel">
-              <h4>Tracking Diagnostics</h4>
-              <dl class="diag-list">
-                <div><dt>Head Yaw</dt><dd id="diag-yaw">0°</dd></div>
-                <div><dt>Head Pitch</dt><dd id="diag-pitch">0°</dd></div>
-                <div><dt>Head Roll</dt><dd id="diag-roll">0°</dd></div>
-                <div><dt>Delegate</dt><dd id="diag-delegate">—</dd></div>
-                <div><dt>AI Latency</dt><dd id="diag-latency">—</dd></div>
-                <div><dt>Blink L / R</dt><dd id="diag-blink">0% / 0%</dd></div>
-                <div><dt>Lip / Jaw Open</dt><dd id="diag-jaw">0%</dd></div>
-                <div><dt>Smile</dt><dd id="diag-smile">0%</dd></div>
-                <div><dt>Camera</dt><dd id="diag-camera">Offline</dd></div>
-              </dl>
-              <label class="toggle-row" for="toggle-manual-overlay">
-                <span>Manual preview position (no face needed)</span>
-                <input type="checkbox" id="toggle-manual-overlay">
-              </label>
-              <button class="btn btn-secondary btn-block" type="button" id="btn-live-goto-effects">Open Effects Studio</button>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: VIDEO EDITOR ==================== -->
-      <section class="view" id="view-video" data-view="video" aria-label="Video Editor">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="canvas-stage" id="video-stage">
-              <video id="editor-video" playsinline preload="metadata" crossorigin="anonymous" hidden></video>
-              <canvas id="video-canvas" width="1280" height="720"></canvas>
-
-              <div class="stage-empty" id="video-empty-state">
-                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#00d9ff" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M10 8l5 3-5 3V8zM8 21h8M12 17v4"/></svg>
-                <h3>Drop or Upload a Video</h3>
-                <p>Tracks detected faces continuously across every frame with live mask overlay, effects, and audio sync.</p>
-                <div class="empty-actions">
-                  <button class="btn btn-primary" type="button" id="btn-video-upload-empty">Choose Video File</button>
-                </div>
-                <p class="privacy-micro">MP4, WebM, MOV, OGG • Max 500 MB • Processed locally</p>
-              </div>
-
-              <div class="stage-hud">
-                <div class="hud-pill"><span class="hud-key">TIME</span><span class="hud-val" id="video-hud-time">00:00.00</span></div>
-                <div class="hud-pill"><span class="hud-key">FACES</span><span class="hud-val" id="video-hud-faces">0</span></div>
-                <div class="hud-pill"><span class="hud-key">TRACK</span><span class="hud-val" id="video-hud-track">Idle</span></div>
-              </div>
-              <div class="compare-slider-bar" id="video-compare-bar" hidden><label for="video-compare-range"><span>Before / After Split</span><output id="video-compare-out">50%</output></label><input type="range" id="video-compare-range" min="10" max="90" value="50"></div>
-              <div class="stage-banner" id="video-status-banner" hidden role="alert"></div>
-            </div>
-
-            <input type="file" id="video-file-input" accept="video/mp4,video/webm,video/quicktime,video/ogg,video/x-matroska" hidden>
-
-            <!-- Video Transport Controls -->
-            <div class="control-toolbar">
-              <div class="toolbar-group">
-                <button class="btn btn-secondary btn-sm" type="button" id="btn-video-upload">Upload Video</button>
-                <button class="btn btn-primary btn-sm" type="button" id="btn-video-play" disabled>
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" id="video-play-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <span id="video-play-label">Play</span>
-                </button>
-                <button class="icon-btn" type="button" id="btn-video-step-back" disabled aria-label="Step backward 1 frame">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
-                </button>
-                <button class="icon-btn" type="button" id="btn-video-step-fwd" disabled aria-label="Step forward 1 frame">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-                </button>
-                <button class="icon-btn" type="button" id="btn-video-mute" disabled aria-label="Toggle video mute" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" id="video-mute-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                </button>
-              </div>
-              <div class="toolbar-group">
-                <label class="inline-select">
-                  <span>Speed</span>
-                  <select id="video-speed-select" aria-label="Playback speed">
-                    <option value="0.5">0.5×</option>
-                    <option value="1" selected>1×</option>
-                    <option value="1.5">1.5×</option>
-                    <option value="2">2×</option>
-                  </select>
-                </label>
-                <button class="btn btn-ghost btn-sm" type="button" id="btn-video-compare" aria-pressed="false">Compare</button>
-                <button class="btn btn-ghost btn-sm" type="button" id="btn-video-loop" aria-pressed="true">Loop: On</button>
-                <button class="btn btn-primary btn-sm" type="button" data-nav="export" id="btn-video-to-export">Export →</button>
-              </div>
-            </div>
-
-            <!-- Interactive Timeline Panel -->
-            <div class="panel timeline-panel">
-              <div class="timeline-header">
-                <div class="timeline-times">
-                  <span>Playhead: <strong id="tl-current">00:00.00</strong></span>
-                  <span>Duration: <strong id="tl-duration">00:00.00</strong></span>
-                  <span class="text-cyan">Trim: <strong id="tl-trim-range">00:00.00 – 00:00.00</strong></span>
-                </div>
-                <div class="timeline-actions">
-                  <button class="btn-link" type="button" id="btn-trim-set-start" disabled>Set In</button>
-                  <button class="btn-link" type="button" id="btn-trim-set-end" disabled>Set Out</button>
-                  <button class="btn-link" type="button" id="btn-trim-reset" disabled>Reset Trim</button>
-                </div>
-              </div>
-
-              <div class="timeline-track-wrap" id="timeline-track" role="region" aria-label="Video timeline and trim controls">
-                <canvas id="timeline-thumbs" width="1200" height="58"></canvas>
-                <div class="timeline-ruler" id="timeline-ruler"></div>
-                <div class="timeline-mask-left" id="timeline-mask-left"></div>
-                <div class="timeline-mask-right" id="timeline-mask-right"></div>
-                <div class="timeline-selected" id="timeline-selected">
-                  <button class="trim-handle trim-start" id="trim-handle-start" type="button" aria-label="Trim start handle"></button>
-                  <button class="trim-handle trim-end" id="trim-handle-end" type="button" aria-label="Trim end handle"></button>
-                </div>
-                <div class="timeline-playhead" id="timeline-playhead"></div>
-              </div>
-
-              <div class="trim-inputs-row">
-                <label>Trim Start (s)
-                  <input type="number" id="input-trim-start" min="0" step="0.1" value="0" disabled>
-                </label>
-                <label>Trim End (s)
-                  <input type="number" id="input-trim-end" min="0" step="0.1" value="0" disabled>
-                </label>
-                <label>Active Length
-                  <input type="text" id="output-trim-length" value="00:00.00" readonly>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Video Editor Inspector -->
-          <aside class="inspector-panel">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Quick Mask</h3>
-                <button class="btn-link" type="button" id="btn-video-clear-mask">None</button>
-              </div>
-              <div class="mask-strip compact" id="video-mask-strip"></div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Video Audio Mix</h3>
-                <button class="btn-link" type="button" data-nav="audio">Audio Studio →</button>
-              </div>
-              <div class="slider-group">
-                <label for="video-orig-vol"><span>Original Audio</span><output id="video-orig-vol-out">100%</output></label>
-                <input type="range" id="video-orig-vol" min="0" max="100" value="100">
-              </div>
-              <div class="slider-group">
-                <label for="video-bgm-vol"><span>Background Music</span><output id="video-bgm-vol-out">60%</output></label>
-                <input type="range" id="video-bgm-vol" min="0" max="100" value="60">
-              </div>
-              <div class="mini-status" id="video-bgm-name">No music track loaded</div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Quick Effects</h3>
-                <button class="btn-link" type="button" data-nav="effects">All Effects →</button>
-              </div>
-              <div class="chip-toggle-grid" id="video-quick-effects"></div>
-            </div>
-
-            <div class="panel">
-              <h3>Clip Info</h3>
-              <dl class="diag-list">
-                <div><dt>File</dt><dd id="vid-info-name">—</dd></div>
-                <div><dt>Resolution</dt><dd id="vid-info-res">—</dd></div>
-                <div><dt>Size</dt><dd id="vid-info-size">—</dd></div>
-                <div><dt>Format</dt><dd id="vid-info-type">—</dd></div>
-              </dl>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: MASK GALLERY ==================== -->
-      <section class="view" id="view-gallery" data-view="gallery" aria-label="Mask Gallery">
-        <div class="view-toolbar">
-          <div class="filter-pills" id="gallery-filters" role="group" aria-label="Filter masks by category">
-            <button class="pill active" type="button" data-filter="all">All</button>
-            <button class="pill" type="button" data-filter="Signature">Signature</button>
-            <button class="pill" type="button" data-filter="Cyberpunk">Cyberpunk</button>
-            <button class="pill" type="button" data-filter="Tactical">Tactical</button>
-            <button class="pill" type="button" data-filter="Mecha">Mecha</button>
-            <button class="pill" type="button" data-filter="Holo">Holo</button>
-            <button class="pill" type="button" data-filter="Minimal">Minimal</button>
-            <button class="pill" type="button" data-filter="Custom">Custom</button>
-          </div>
-          <div class="toolbar-group">
-            <button class="btn btn-primary btn-sm" type="button" data-nav="custom">
-              + Import Custom PNG
-            </button>
-          </div>
-        </div>
-        <div class="mask-gallery-grid" id="mask-gallery-grid"></div>
-      </section>
-
-      <!-- ==================== VIEW: CUSTOM MASK STUDIO ==================== -->
-      <section class="view" id="view-custom" data-view="custom" aria-label="Custom Mask Studio">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="panel">
-              <h3>Import Transparent Mask (PNG / WebP / SVG)</h3>
-              <p class="panel-desc">Upload your own transparent mask overlay. Validated locally and stored persistently in IndexedDB on this device.</p>
-              <div class="dropzone" id="custom-mask-dropzone" tabindex="0" role="button" aria-label="Upload transparent mask image">
-                <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#00d9ff" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                <p><strong>Click to browse</strong> or drag &amp; drop a PNG / WebP / SVG file</p>
-                <span>Max 10 MB • Transparent background recommended</span>
-                <input type="file" id="custom-mask-input" accept="image/png,image/webp,image/svg+xml" hidden>
-              </div>
-
-              <div class="custom-upload-form" id="custom-upload-form" hidden>
-                <div class="custom-preview-box checkerboard">
-                  <img id="custom-upload-preview" alt="Custom mask preview">
-                </div>
-                <div class="form-fields">
-                  <label for="custom-mask-name">Mask Name</label>
-                  <input type="text" id="custom-mask-name" maxlength="40" placeholder="e.g. Neon Dragon Mask">
-                  <div class="inline-actions">
-                    <button class="btn btn-primary" type="button" id="btn-save-custom-mask">Save &amp; Apply Mask</button>
-                    <button class="btn btn-ghost" type="button" id="btn-cancel-custom-mask">Cancel</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head-inline"><h3>Live Mask Calibration Preview <span class="badge-mini">Drag Mask</span></h3><button class="btn btn-secondary btn-sm" type="button" id="btn-export-custom-mask-png">Export Mask PNG</button></div>
-              <div class="fit-preset-row" id="mask-fit-presets" role="group" aria-label="Mask fit presets"></div>
-              <div class="calibration-stage checkerboard">
-                <canvas id="custom-preview-canvas" width="520" height="460" style="cursor:grab;touch-action:none;"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <aside class="inspector-panel">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Mask Customization</h3>
-                <button class="btn-link" type="button" id="btn-reset-mask-custom">Reset Settings</button>
-              </div>
-              <div class="slider-stack" id="custom-mask-controls"></div>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: EFFECTS STUDIO ==================== -->
-      <section class="view" id="view-effects" data-view="effects" aria-label="Effects Studio">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Real-Time FX Preview</h3>
-                <span class="badge-mini" id="fx-source-badge">Studio Sample / Active Feed</span>
-              </div>
-              <div class="fx-preview-wrap">
-                <canvas id="effects-preview-canvas" width="960" height="540"></canvas>
-              </div>
-              <p class="panel-desc">All active effects automatically apply to Live Face Studio, Video Editor, and Export Studio in real time.</p>
-            </div>
-
-            <div class="panel">
-              <h3>One-Click FX Presets</h3>
-              <div class="fx-preset-row" id="fx-preset-row" role="group" aria-label="Effect presets"></div>
-              <h3 style="margin-top:0.5rem;">Color Filters</h3>
-              <div class="color-filter-grid" id="color-filter-grid"></div>
-              <div class="slider-group" style="margin-top: 1rem;">
-                <label for="fx-filter-intensity"><span>Filter Intensity</span><output id="fx-filter-intensity-out">75%</output></label>
-                <input type="range" id="fx-filter-intensity" min="0" max="100" value="75">
-              </div>
-            </div>
-          </div>
-
-          <aside class="inspector-panel">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Advanced Effects</h3>
-                <button class="btn-link" type="button" id="btn-reset-effects">Reset All</button>
-              </div>
-              <div class="effects-list" id="effects-controls-list"></div>
-              <label class="toggle-row" for="toggle-neon-pulse">
-                <span>Animated Neon Visor Pulse</span>
-                <input type="checkbox" id="toggle-neon-pulse">
-              </label>
-              <label class="toggle-row" for="toggle-scanlines">
-                <span>CRT Cyberpunk Scanlines</span>
-                <input type="checkbox" id="toggle-scanlines">
-              </label>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: AUDIO STUDIO ==================== -->
-      <section class="view" id="view-audio" data-view="audio" aria-label="Audio Studio">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="panel">
-              <h3>Background Music &amp; Sound Track</h3>
-              <p class="panel-desc">Add royalty-free music or voiceovers using the Web Audio API. Synchronized automatically with Video Editor playback and exported videos.</p>
-              <div class="dropzone compact" id="audio-dropzone" tabindex="0" role="button" aria-label="Upload audio track">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#00d9ff" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <p><strong>Click to upload audio</strong> or drop MP3, WAV, OGG, M4A</p>
-                <span>Max 50 MB • Mixed locally via Web Audio API</span>
-                <input type="file" id="audio-file-input" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/aac,audio/mp4,audio/webm,audio/x-m4a" hidden>
-              </div>
-
-              <audio id="bgm-audio" preload="metadata" crossorigin="anonymous"></audio>
-
-              <div class="audio-track-card" id="audio-track-card" hidden>
-                <div class="track-info">
-                  <strong id="audio-track-name">track.mp3</strong>
-                  <span id="audio-track-meta">00:00 • 0 MB</span>
-                </div>
-                <div class="track-actions">
-                  <button class="btn btn-primary btn-sm" type="button" id="btn-audio-preview">Play Preview</button>
-                  <button class="btn btn-danger btn-sm" type="button" id="btn-audio-remove">Remove</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head-inline">
-                <h3>Real-Time Spectrum Visualizer</h3>
-                <span class="mono-dim" id="audio-time-readout">00:00.00 / 00:00.00</span>
-              </div>
-              <div class="visualizer-wrap">
-                <canvas id="audio-visualizer-canvas" width="900" height="190"></canvas>
-              </div>
-              <div class="slider-group">
-                <label for="audio-seek-slider"><span>Track Position</span><output id="audio-seek-out">00:00.00</output></label>
-                <input type="range" id="audio-seek-slider" min="0" max="100" step="0.1" value="0" disabled>
-              </div>
-            </div>
-          </div>
-
-          <aside class="inspector-panel">
-            <div class="panel">
-              <h3>Mixer Controls</h3>
-              <div class="slider-group">
-                <label for="audio-orig-volume"><span>Original Video Volume</span><output id="audio-orig-volume-out">100%</output></label>
-                <input type="range" id="audio-orig-volume" min="0" max="100" value="100">
-              </div>
-              <div class="slider-group">
-                <label for="audio-bgm-volume"><span>Background Music Volume</span><output id="audio-bgm-volume-out">60%</output></label>
-                <input type="range" id="audio-bgm-volume" min="0" max="100" value="60">
-              </div>
-              <div class="slider-group">
-                <label for="audio-bgm-offset"><span>Music Start Offset (s)</span><output id="audio-bgm-offset-out">0.0s</output></label>
-                <input type="range" id="audio-bgm-offset" min="0" max="60" step="0.5" value="0">
-              </div>
-              <label class="toggle-row" for="audio-master-mute">
-                <span>Master Mute</span>
-                <input type="checkbox" id="audio-master-mute">
-              </label>
-              <label class="toggle-row" for="audio-bgm-loop">
-                <span>Loop Background Music</span>
-                <input type="checkbox" id="audio-bgm-loop" checked>
-              </label>
-              <div class="slider-group">
-                <label for="audio-eq-bass"><span>EQ Bass (180 Hz)</span><output id="audio-eq-bass-out">0 dB</output></label>
-                <input type="range" id="audio-eq-bass" min="-12" max="12" step="1" value="0">
-              </div>
-              <div class="slider-group">
-                <label for="audio-eq-treble"><span>EQ Treble (3.2 kHz)</span><output id="audio-eq-treble-out">0 dB</output></label>
-                <input type="range" id="audio-eq-treble" min="-12" max="12" step="1" value="0">
-              </div>
-              <div class="slider-group">
-                <label for="audio-fade-sec"><span>Fade In / Out</span><output id="audio-fade-sec-out">0.0s</output></label>
-                <input type="range" id="audio-fade-sec" min="0" max="5" step="0.5" value="0">
-              </div>
-              <button class="btn btn-secondary btn-block" type="button" id="btn-audio-sync-test">Sync Preview with Video</button>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: EXPORT STUDIO ==================== -->
-      <section class="view" id="view-export" data-view="export" aria-label="Export Studio">
-        <div class="studio-split">
-          <div class="stage-column">
-            <div class="panel">
-              <h3>Render &amp; Export Settings</h3>
-              <p class="panel-desc">Exports happen locally using <code>MediaRecorder</code> and Web Audio mixing. MP4 is enabled only when your browser exposes a compatible encoder.</p>
-
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="export-source-select">Export Source</label>
-                  <select id="export-source-select">
-                    <option value="video">Edited Video (Timeline Trim + Mask + FX + Audio)</option>
-                    <option value="live">Live Camera Recording (Real-Time Stream)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="export-format-select">Container &amp; Codec</label>
-                  <select id="export-format-select"></select>
-                </div>
-                <div class="field">
-                  <label for="export-res-select">Resolution</label>
-                  <select id="export-res-select">
-                    <option value="source">Source (Original)</option>
-                    <option value="1080p">Full HD (1920×1080)</option>
-                    <option value="720p" selected>HD (1280×720)</option>
-                    <option value="480p">SD (854×480)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="export-quality-select">Quality / Bitrate</label>
-                  <select id="export-quality-select">
-                    <option value="high">High (8 Mbps)</option>
-                    <option value="medium" selected>Balanced (4 Mbps)</option>
-                    <option value="compact">Compact Mobile (2 Mbps)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="export-fps-select">Frame Rate</label>
-                  <select id="export-fps-select">
-                    <option value="24">24 FPS</option>
-                    <option value="30" selected>30 FPS</option>
-                    <option value="60">60 FPS</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="export-filename">Output Filename</label>
-                  <input type="text" id="export-filename" value="sj-mask-studio-export">
-                </div>
-              </div>
-
-              <div class="est-size-bar">Estimated Output Size: <strong class="mono-cyan" id="export-est-size">—</strong></div>
-              <div class="export-actions-row">
-                <button class="btn btn-primary" type="button" id="btn-start-export">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                  <span id="btn-start-export-label">Start Export</span>
-                </button>
-                <button class="btn btn-danger" type="button" id="btn-cancel-export" hidden>Cancel Export</button>
-              </div>
-
-              <!-- Real Progress Indicator -->
-              <div class="export-progress-box" id="export-progress-box" hidden>
-                <div class="progress-head">
-                  <strong id="export-progress-stage">Preparing encoder...</strong>
-                  <span class="mono-cyan" id="export-progress-pct">0%</span>
-                </div>
-                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="export-progress-bar">
-                  <div class="progress-fill" id="export-progress-fill"></div>
-                </div>
-                <div class="progress-meta">
-                  <span id="export-progress-time">00:00.00 / 00:00.00</span>
-                  <span id="export-progress-eta">ETA: calculating…</span>
-                </div>
-              </div>
-
-              <div class="stage-banner inline" id="export-error-banner" hidden role="alert"></div>
-            </div>
-
-            <!-- Export Verified Result -->
-            <div class="panel" id="export-result-panel" hidden>
-              <div class="panel-head-inline">
-                <h3>Export Ready</h3>
-                <span class="badge-success">Verified Non-Empty Blob</span>
-              </div>
-              <video id="export-preview-player" controls playsinline class="export-preview-video"></video>
-              <dl class="diag-list horizontal" id="export-result-stats">
-                <div><dt>Format</dt><dd id="exp-stat-mime">—</dd></div>
-                <div><dt>File Size</dt><dd id="exp-stat-size">—</dd></div>
-                <div><dt>Duration</dt><dd id="exp-stat-duration">—</dd></div>
-              </dl>
-              <div class="export-actions-row">
-                <a class="btn btn-primary" id="btn-download-export" download="sj-mask-studio-export.webm">Download Video</a>
-                <button class="btn btn-ghost" type="button" id="btn-clear-export">Clear Output</button>
-              </div>
-            </div>
-          </div>
-
-          <aside class="inspector-panel">
-            <div class="panel">
-              <h3>Browser Encoder Probe</h3>
-              <p class="panel-desc">Live results from <code>MediaRecorder.isTypeSupported()</code> on this device:</p>
-              <ul class="codec-list" id="codec-probe-list"></ul>
-            </div>
-
-            <div class="panel">
-              <h3>Pre-Export Checklist</h3>
-              <ul class="checklist" id="export-checklist"></ul>
-            </div>
-
-            <div class="panel" id="export-history-panel" hidden>
-              <div class="panel-head-inline"><h3>Session Export History</h3><button class="btn-link" type="button" id="btn-clear-history">Clear</button></div>
-              <ul class="history-list" id="export-history-list"></ul>
-            </div>
-
-            <div class="panel">
-              <h3>Snapshot Export</h3>
-              <p class="panel-desc">Need a single high-resolution frame instead of video?</p>
-              <button class="btn btn-secondary btn-block" type="button" id="btn-export-snapshot-live">Download Live Frame (PNG)</button>
-              <button class="btn btn-secondary btn-block" type="button" id="btn-export-snapshot-video">Download Video Frame (PNG)</button>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW: SETTINGS ==================== -->
-      <section class="view" id="view-settings" data-view="settings" aria-label="Settings">
-        <div class="settings-grid">
-          <div class="panel">
-            <h3>AI Engine &amp; Performance</h3>
-            <div class="field">
-              <label for="setting-max-faces">Max Tracked Faces</label>
-              <select id="setting-max-faces">
-                <option value="1">1 Face (Best for Android Mobile)</option>
-                <option value="2" selected>2 Faces (Balanced)</option>
-                <option value="3">3 Faces (High Performance)</option>
-                <option value="4">4 Faces (Desktop GPU)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="setting-delegate">Inference Delegate</label>
-              <select id="setting-delegate">
-                <option value="auto" selected>Auto (GPU with CPU Fallback)</option>
-                <option value="GPU">Force GPU (WebGL)</option>
-                <option value="CPU">Force CPU (Compatibility)</option>
-              </select>
-            </div>
-            <div class="slider-group">
-              <label for="setting-smoothing"><span>Tracking Smoothing</span><output id="setting-smoothing-out">65%</output></label>
-              <input type="range" id="setting-smoothing" min="0" max="92" value="65">
-            </div>
-            <label class="toggle-row" for="setting-show-landmarks">
-              <span>Show Face Landmark Points</span>
-              <input type="checkbox" id="setting-show-landmarks">
-            </label>
-            <label class="toggle-row" for="setting-show-mesh">
-              <span>Show Face Mesh Wireframe</span>
-              <input type="checkbox" id="setting-show-mesh">
-            </label>
-            <label class="toggle-row" for="setting-remember-per-mask">
-              <span>Remember Alignment per Mask</span>
-              <input type="checkbox" id="setting-remember-per-mask" checked>
-            </label>
-            <div class="field">
-              <label for="setting-accent-theme">Cyberpunk Accent Theme</label>
-              <select id="setting-accent-theme">
-                <option value="cyan" selected>Electric Cyan (Default)</option>
-                <option value="electric-blue">Hyper Blue</option>
-                <option value="ice">Ice Chrome</option>
-                <option value="emerald">Neon Emerald</option>
-              </select>
-            </div>
-            <label class="toggle-row" for="setting-show-bbox">
-              <span>Show Face Tracking Bounds</span>
-              <input type="checkbox" id="setting-show-bbox">
-            </label>
-            <label class="toggle-row" for="setting-mirror-camera">
-              <span>Mirror Front Camera Preview</span>
-              <input type="checkbox" id="setting-mirror-camera" checked>
-            </label>
-            <label class="toggle-row" for="setting-mobile-perf">
-              <span>Mobile Performance Mode (lower detection rate)</span>
-              <input type="checkbox" id="setting-mobile-perf">
-            </label>
-            <button class="btn btn-primary btn-block" type="button" id="btn-apply-ai-settings">Reload AI Engine with Settings</button>
-          </div>
-
-          <div class="panel">
-            <h3>Privacy, Security &amp; Local Storage</h3>
-            <ul class="privacy-list">
-              <li>All video editing, AI face tracking, audio mixing, and exports run locally in your browser.</li>
-              <li>Personal camera feeds and uploaded videos are never transmitted to any server.</li>
-              <li>Camera recordings are only created when you explicitly click Record or Start Export.</li>
-              <li>File uploads are strictly validated for MIME type and maximum size before decoding.</li>
-              <li>No API keys or secrets are embedded in frontend source code.</li>
-            </ul>
-            <dl class="diag-list">
-              <div><dt>Custom Masks (IndexedDB)</dt><dd id="storage-mask-count">0</dd></div>
-              <div><dt>Preferences (LocalStorage)</dt><dd id="storage-pref-size">—</dd></div>
-            </dl>
-            <div class="stack-actions">
-              <button class="btn btn-secondary" type="button" id="btn-clear-custom-masks">Clear Saved Custom Masks</button>
-              <button class="btn btn-danger" type="button" id="btn-reset-all-prefs">Reset All Preferences</button>
-            </div>
-          </div>
-
-          <div class="panel about-panel">
-            <img src="./assets/logo/sj-logo.svg" alt="SJ Logo" width="64" height="64">
-            <h3>SJ Face Mask Studio V3 ULTIMATE</h3>
-            <p class="about-tagline">Create Your Identity.</p>
-            <dl class="diag-list">
-              <div><dt>Brand</dt><dd>Learn Coding with Sunil</dd></div>
-              <div><dt>Founder</dt><dd>Sunil Sanjay Jadhav</dd></div>
-              <div><dt>Motto</dt><dd>Code • Learn • Grow</dd></div>
-              <div><dt>AI Core</dt><dd>MediaPipe Face Landmarker</dd></div>
-              <div><dt>Platforms</dt><dd>Android • Windows • Linux • macOS • Tablets</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Mobile Bottom Quick Navigation -->
-    <nav class="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
-      <button type="button" class="mnav-btn active" data-nav="home">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-        <span>Home</span>
-      </button>
-      <button type="button" class="mnav-btn" data-nav="live">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        <span>Live</span>
-      </button>
-      <button type="button" class="mnav-btn" data-nav="video">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M10 8l5 3-5 3V8z"/></svg>
-        <span>Video</span>
-      </button>
-      <button type="button" class="mnav-btn" data-nav="gallery">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2C7 2 4 6 4 11c0 5.5 3.5 10.5 8 11 4.5-.5 8-5.5 8-11 0-5-3-9-8-9z"/></svg>
-        <span>Masks</span>
-      </button>
-      <button type="button" class="mnav-btn" data-nav="export">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        <span>Export</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- Confirmation / Info Modal Dialog -->
-  <dialog class="studio-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title">
-    <form method="dialog" class="dialog-inner">
-      <h3 id="confirm-dialog-title">Confirm Action</h3>
-      <p id="confirm-dialog-message">Are you sure?</p>
-      <div class="dialog-actions">
-        <button class="btn btn-ghost" value="cancel" type="submit">Cancel</button>
-        <button class="btn btn-danger" id="confirm-dialog-ok" value="confirm" type="submit">Confirm</button>
       </div>
-    </form>
-  </dialog>
+    </section>
+  </main>
 
-  <!-- Keyboard Shortcuts Dialog -->
-  <dialog class="studio-dialog" id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title">
-    <form method="dialog" class="dialog-inner">
-      <h3 id="shortcuts-dialog-title">Keyboard Shortcuts</h3>
-      <dl class="diag-list">
-        <div><dt>Play / Pause Video</dt><dd><kbd>Space</kbd></dd></div>
-        <div><dt>Step Frame Back / Fwd</dt><dd><kbd>←</kbd> / <kbd>→</kbd></dd></div>
-        <div><dt>Set Trim In / Out</dt><dd><kbd>I</kbd> / <kbd>O</kbd></dd></div>
-        <div><dt>Toggle Master Mute</dt><dd><kbd>M</kbd></dd></div>
-        <div><dt>Capture Snapshot</dt><dd><kbd>S</kbd></dd></div>
-        <div><dt>Toggle Landmarks</dt><dd><kbd>L</kbd></dd></div>
-        <div><dt>Close Dialog / Drawer</dt><dd><kbd>Esc</kbd></dd></div>
-        <div><dt>Open Shortcuts Help</dt><dd><kbd>?</kbd></dd></div>
-      </dl>
-      <div class="dialog-actions">
-        <button class="btn btn-primary" value="close" type="submit">Done</button>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="./index.html">
+            <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="" width="34" height="34">
+            <span class="brand-text">
+              <span class="brand-name">Learn Coding with Sunil</span>
+              <span class="brand-sub">Code • Learn • Grow</span>
+            </span>
+          </a>
+          <p class="mt-3 text-sm">Founder: Sunil Sanjay Jadhav. Modern online coding classroom with real-time WebRTC video and local AI Black Ninja Mask tracking.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="./courses.html">Courses</a></li>
+            <li><a href="./classroom.html">Live Classroom</a></li>
+            <li><a href="./dashboard.html">Student &amp; Teacher Dashboard</a></li>
+            <li><a href="./studio.html">SJ Face Mask Studio V3</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Tracks</h4>
+          <ul>
+            <li><a href="./courses.html#c-programming">C &amp; C++</a></li>
+            <li><a href="./courses.html#python">Python &amp; AI</a></li>
+            <li><a href="./courses.html#java">Java</a></li>
+            <li><a href="./courses.html#web-development">Web Development</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="./login.html">Login</a></li>
+            <li><a href="./register.html">Register as Student</a></li>
+          </ul>
+        </div>
       </div>
-    </form>
-  </dialog>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Learn Coding with Sunil – Online Classroom.</span>
+        <span>Founder: Sunil Sanjay Jadhav • Code • Learn • Grow</span>
+      </div>
+    </div>
+  </footer>
 
-  <!-- Toast Container -->
-  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <script type="module">
+    import { COURSES_SEED, escapeHtml, initCommonUI, initFooterYear } from './js/app.js';
+    import { hydratePublicNavAuth } from './js/auth.js';
 
-  <script type="module" src="./script.js"></script>
+    initCommonUI();
+    initFooterYear();
+    hydratePublicNavAuth();
+
+    const grid = document.getElementById('home-courses-grid');
+    grid.innerHTML = COURSES_SEED.map((c) => `
+      <article class="card card-interactive course-card">
+        <div class="course-icon" aria-hidden="true">${escapeHtml(c.code)}</div>
+        <h3>${escapeHtml(c.title)}</h3>
+        <p class="text-sm">${escapeHtml(c.summary)}</p>
+        <div class="course-meta">
+          <span class="badge">${escapeHtml(c.level)}</span>
+          <span class="badge">${escapeHtml(c.duration)}</span>
+        </div>
+      </article>
+    `).join('');
+  </script>
 </body>
 </html>

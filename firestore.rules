@@ -1,0 +1,1005 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: Learn Coding with Sunil – Online Classroom
+// Note: Timestamps accept Firestore `timestamp` values OR bounded epoch-ms
+// integers (0..4102444800000, i.e., 1970–2100 UTC) to match the client's
+// current `Date.now()` writes. Prefer migrating writes to `serverTimestamp()`
+// for strict `request.time` enforcement in production.
+//
+// Collection: /users/{uid}
+// Document ID: Firebase Auth UID
+// Fields:
+//   - uid: string (required, immutable, must equal document ID {uid})
+//   - name: string (required, 1..100 chars)
+//   - email: string (required, immutable on update, 3..180 chars, valid email)
+//   - role: string (required, 'student' | 'teacher' | 'admin'; self-signup locked to 'student')
+//   - bio: string (optional, 0..500 chars)
+//   - photoURL: string (optional, valid http(s) URL or empty string, <= 500 chars)
+//   - enrolledCourses: list (optional, <= 100 items)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /courses/{courseId}
+// Document ID: Course ID (public catalog — NO PII allowed)
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - title: string (required, 2..140 chars)
+//   - code: string (optional, 1..16 chars)
+//   - category: string (required, 2..60 chars)
+//   - slug: string (required, 2..100 chars, alphanumeric / '-' / '_')
+//   - summary: string (optional, 0..2000 chars)
+//   - description: string (optional, 0..3000 chars)
+//   - level: string (optional, 1..40 chars)
+//   - duration: string (optional, 1..60 chars)
+//   - language: string (optional, 1..40 chars)
+//   - thumbnailUrl: string (optional, valid http(s) URL or empty string, <= 2048 chars)
+//   - syllabus: list (optional, <= 100 items)
+//   - modules: list (optional, <= 100 items)
+//   - lessonsCount: number (optional, 0..10000)
+//   - studentsCount: number (optional, 0..10000000)
+//   - published: bool (optional)
+//   - featured: bool (optional)
+//   - order: number (optional, 0..100000)
+//   - instructorName: string (optional, 1..100 chars)
+//   - createdBy: string (optional, immutable, 1..128 chars)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /classes/{classId}
+// Document ID: Class/session code
+// NOTE: Readable by any signed-in user; do NOT store long-lived secrets or
+// TURN credentials here. Treat `joinToken` as non-confidential unless moved
+// to a restricted subcollection or Cloud Function.
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - title: string (required, 2..140 chars)
+//   - teacherId: string (required, immutable for non-admin teachers, 1..128 chars)
+//   - status: string (required, 'scheduled' | 'live' | 'ended')
+//   - courseId: string (optional, 1..128 chars)
+//   - courseTitle: string (optional, 1..140 chars)
+//   - description: string (optional, 0..2000 chars)
+//   - teacherName: string (optional, 1..100 chars)
+//   - subject: string (optional, 1..100 chars)
+//   - roomCode: string (optional, 2..32 chars)
+//   - joinToken: string (optional, 0..128 chars)
+//   - scheduledFor: string | timestamp | epoch-ms int (optional, string 0..40 chars)
+//   - scheduledAt: timestamp | epoch-ms int | null (optional)
+//   - startedAt: timestamp | epoch-ms int | null (optional)
+//   - endedAt: timestamp | epoch-ms int | null (optional)
+//   - maxStudents: number (optional, 1..10000)
+//   - recordingUrl: string (optional, valid http(s) URL or empty string, <= 2048 chars)
+//   - notes: string (optional, 0..5000 chars)
+//   - allowChat / allowScreenShare / allowMic / isRecording: bool (optional)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Subcollection: /classes/{classId}/messages/{messageId}
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - senderId: string (required, must equal auth.uid on create, 1..128 chars)
+//   - text: string (required, 1..1000 chars)
+//   - senderName: string (optional, 1..100 chars)
+//   - senderRole: string (optional, 'student' | 'teacher' | 'admin'; role-verified)
+//   - type: string (optional, 'text' | 'system' | 'question' | 'code')
+//   - codeLang: string (optional, 1..40 chars)
+//   - createdAt: timestamp | epoch-ms int (optional)
+//
+// Subcollection: /classes/{classId}/attendance/{uid}
+// Document ID: Student Firebase Auth UID
+// Fields:
+//   - uid: string (required, immutable, must equal {uid})
+//   - name: string (optional, 1..100 chars)
+//   - displayName: string (optional, 1..100 chars)
+//   - email: string (optional, valid email or empty string, <= 180 chars)
+//   - role: string (optional, 'student' | 'teacher' | 'admin'; role-verified)
+//   - status: string (optional, immutable for students; 'present' | 'absent' | 'late' | 'excused' | 'joined' | 'left')
+//   - joinedAt / leftAt / lastSeenAt: timestamp | epoch-ms int | null (optional)
+//   - durationSec: number (optional, 0..86400)
+//   - note: string (optional, teacher-only, 0..500 chars)
+//   - markedBy: string (optional, teacher-only, 1..128 chars)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Subcollection: /classes/{classId}/peers/{peerId}
+// Fields:
+//   - uid: string (required, immutable, must equal auth.uid)
+//   - peerId: string (optional, 1..128 chars)
+//   - name / displayName: string (optional, 1..100 chars)
+//   - role: string (optional, 'student' | 'teacher' | 'admin'; role-verified)
+//   - micOn / camOn / maskOn / screenOn / audioEnabled / videoEnabled / screenSharing / handRaised: bool (optional)
+//   - mask: string (optional, 0..80 chars)
+//   - lastSeen / joinedAt / lastSeenAt / createdAt / updatedAt: timestamp | epoch-ms int (optional)
+//
+// Subcollection: /classes/{classId}/signals/{signalId}
+// Fields:
+//   - kind: string (optional, must equal 'signal')
+//   - classId: string (optional, must equal parent {classId})
+//   - fromUid: string (required, must equal auth.uid on create, 1..128 chars)
+//   - toUid: string (required, 1..128 chars)
+//   - fromPeerId / toPeerId: string (optional, 1..128 chars)
+//   - type: string (required, 'offer' | 'answer' | 'ice' | 'bye')
+//   - sdp: string (optional, 0..65536 chars)
+//   - candidate: map | string | null (optional, bounded ICE candidate payload)
+//   - payload: map (optional, signaling keys only with bounded field sizes)
+//   - senderInfo: map (optional, peer-info shape with uid == fromUid)
+//   - createdAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /materials/{materialId}
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - title: string (required, 2..160 chars)
+//   - description: string (optional, 0..2000 chars)
+//   - courseId: string (optional, 1..128 chars)
+//   - courseTitle: string (optional, 1..140 chars)
+//   - category: string (optional, 1..60 chars)
+//   - type: string (optional, 'pdf' | 'video' | 'notes' | 'slides' | 'link' | 'code' | 'recording' | 'other')
+//   - url / fileUrl: string (optional, valid http(s) URL or empty string, <= 2048 chars)
+//   - storagePath: string (optional, 0..500 chars, no '..')
+//   - fileName: string (optional, 0..200 chars)
+//   - mimeType: string (optional, 0..120 chars)
+//   - fileSize / sizeBytes: number (optional, 0..629145600)
+//   - durationSec: number (optional, 0..86400)
+//   - uploadedBy: string (optional, immutable, 1..128 chars)
+//   - uploadedByName: string (optional, 1..100 chars)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /submissions/{submissionId}
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - studentId: string (required, immutable, must equal auth.uid on create, 1..128 chars)
+//   - title: string (required, immutable on grading update, 2..160 chars)
+//   - status: string (required, 'submitted' | 'reviewed' | 'graded' | 'resubmit'; locked to 'submitted' on create)
+//   - studentName: string (optional, 1..100 chars)
+//   - courseId: string (optional, 1..128 chars)
+//   - courseTitle: string (optional, 1..140 chars)
+//   - classId / assignmentId: string (optional, 1..128 chars)
+//   - description / notes: string (optional, 0..3000 chars)
+//   - code: string (optional, 0..50000 chars)
+//   - language: string (optional, 1..40 chars)
+//   - repoUrl / url / fileUrl: string (optional, valid http(s) URL or empty string, <= 2048 chars)
+//   - storagePath: string (optional, immutable on grading update, '' or scoped to homework/{studentId}/)
+//   - fileName: string (optional, immutable on grading update, 0..200 chars)
+//   - fileSize: number (optional, 0..20971520)
+//   - mimeType: string (optional, 0..120 chars)
+//   - score / maxScore / marks / maxMarks: number | null (optional, teacher-only non-null, bounded)
+//   - grade: string | null (optional, teacher-only non-empty, 0..16 chars)
+//   - feedback: string | null (optional, teacher-only non-empty, 0..3000 chars)
+//   - gradedBy: string (optional, teacher-only, 1..128 chars)
+//   - gradedAt: timestamp | epoch-ms int | null (optional, teacher-only non-null)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /results/{resultId}
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - studentId: string (required, immutable, 1..128 chars)
+//   - title / testTitle: string (at least one required, 2..160 chars)
+//   - studentName: string (optional, 1..100 chars)
+//   - courseId: string (optional, 1..128 chars)
+//   - courseTitle: string (optional, 1..140 chars)
+//   - submissionId: string (optional, 1..128 chars)
+//   - examType: string (optional, 1..60 chars)
+//   - score / maxScore / marks / maxMarks / percentage: number (optional, bounded)
+//   - grade: string (optional, 1..16 chars)
+//   - status: string (optional, 'pass' | 'fail' | 'pending' | 'graded' | 'published')
+//   - remarks / feedback: string (optional, 0..2000 chars)
+//   - publishedBy / createdBy: string (optional, immutable, 1..128 chars)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// Collection: /announcements/{announcementId}
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - title: string (required, 2..160 chars)
+//   - body / message / content: string (optional, 0..5000 chars)
+//   - category: string (optional, 1..60 chars)
+//   - courseId: string (optional, 1..128 chars)
+//   - priority: string (optional, 'low' | 'normal' | 'high' | 'urgent')
+//   - pinned: bool (optional)
+//   - authorId: string (optional, immutable, 1..128 chars)
+//   - authorName: string (optional, 1..100 chars)
+//   - createdAt: timestamp | epoch-ms int (optional, immutable)
+//   - updatedAt: timestamp | epoch-ms int (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Auth & Role Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Safely checks exists() before reading userDoc() so newly signed-up
+    // users without a profile document never cause a rule evaluation error.
+    function hasRole(r) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.get('role', '') == r;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isTeacher() {
+      return hasRole('teacher') || isAdmin();
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || validString(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptionalNullableNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidTimestampValue(val) {
+      return val is timestamp
+        || (val is int && val >= 0 && val <= 4102444800000);
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || isValidTimestampValue(data[field]);
+    }
+
+    function isValidOptionalNullableTimestamp(data, field) {
+      return !(field in data) || data[field] == null || isValidTimestampValue(data[field]);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isValidEmail(email) {
+      return validString(email, 3, 180)
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data)
+        || data[field] == ''
+        || isValidEmail(data[field]);
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidOptionalUrl(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= maxLen
+            && (data[field].size() == 0 || isValidUrl(data[field])));
+    }
+
+    function isValidRole(role) {
+      return role in ['student', 'teacher', 'admin'];
+    }
+
+    // Prevents students from spoofing teacher/admin badges in denormalized role fields
+    function isValidClaimedRole(data, field) {
+      return !(field in data)
+        || data[field] == 'student'
+        || (data[field] == 'teacher' && isTeacher())
+        || (data[field] == 'admin' && isAdmin());
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function onlyKeysChanged(allowedFields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedFields);
+    }
+
+    function parentClassExists(classId) {
+      return exists(/databases/$(database)/documents/classes/$(classId));
+    }
+
+    function isClassTeacher(classId) {
+      return isTeacher()
+        && parentClassExists(classId)
+        && get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasRequiredFields(data, ['uid', 'name', 'email', 'role'])
+        && hasOnlyAllowedFields(data, [
+          'uid', 'name', 'email', 'role', 'bio', 'photoURL',
+          'enrolledCourses', 'createdAt', 'updatedAt'
+        ])
+        && validString(data.uid, 1, 128)
+        && data.uid == uid
+        && validString(data.name, 1, 100)
+        && isValidEmail(data.email)
+        && isValidRole(data.role)
+        && isValidOptionalString(data, 'bio', 0, 500)
+        && isValidOptionalUrl(data, 'photoURL', 500)
+        && isValidOptionalList(data, 'enrolledCourses', 100)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidCourse(data) {
+      return hasRequiredFields(data, ['title', 'category', 'slug'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'title', 'code', 'category', 'slug', 'summary', 'description',
+          'level', 'duration', 'language', 'thumbnailUrl', 'syllabus',
+          'modules', 'lessonsCount', 'studentsCount', 'published',
+          'featured', 'order', 'instructorName', 'createdBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.title, 2, 140)
+        && isValidOptionalString(data, 'code', 1, 16)
+        && validString(data.category, 2, 60)
+        && validString(data.slug, 2, 100)
+        && data.slug.matches("^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
+        && isValidOptionalString(data, 'summary', 0, 2000)
+        && isValidOptionalString(data, 'description', 0, 3000)
+        && isValidOptionalString(data, 'level', 1, 40)
+        && isValidOptionalString(data, 'duration', 1, 60)
+        && isValidOptionalString(data, 'language', 1, 40)
+        && isValidOptionalUrl(data, 'thumbnailUrl', 2048)
+        && isValidOptionalList(data, 'syllabus', 100)
+        && isValidOptionalList(data, 'modules', 100)
+        && isValidOptionalNumber(data, 'lessonsCount', 0, 10000)
+        && isValidOptionalNumber(data, 'studentsCount', 0, 10000000)
+        && isValidOptionalBool(data, 'published')
+        && isValidOptionalBool(data, 'featured')
+        && isValidOptionalNumber(data, 'order', 0, 100000)
+        && isValidOptionalString(data, 'instructorName', 1, 100)
+        && isValidOptionalString(data, 'createdBy', 1, 128)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidClass(data) {
+      return hasRequiredFields(data, ['title', 'teacherId', 'status'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'title', 'teacherId', 'status', 'courseId', 'courseTitle',
+          'description', 'teacherName', 'subject', 'roomCode', 'joinToken',
+          'scheduledFor', 'scheduledAt', 'startedAt', 'endedAt',
+          'maxStudents', 'recordingUrl', 'notes', 'allowChat',
+          'allowScreenShare', 'allowMic', 'isRecording',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.title, 2, 140)
+        && validString(data.teacherId, 1, 128)
+        && data.status in ['scheduled', 'live', 'ended']
+        && isValidOptionalString(data, 'courseId', 1, 128)
+        && isValidOptionalString(data, 'courseTitle', 1, 140)
+        && isValidOptionalString(data, 'description', 0, 2000)
+        && isValidOptionalString(data, 'teacherName', 1, 100)
+        && isValidOptionalString(data, 'subject', 1, 100)
+        && isValidOptionalString(data, 'roomCode', 2, 32)
+        && isValidOptionalString(data, 'joinToken', 0, 128)
+        && (!('scheduledFor' in data) || data.scheduledFor == null
+            || validString(data.scheduledFor, 0, 40)
+            || isValidTimestampValue(data.scheduledFor))
+        && isValidOptionalNullableTimestamp(data, 'scheduledAt')
+        && isValidOptionalNullableTimestamp(data, 'startedAt')
+        && isValidOptionalNullableTimestamp(data, 'endedAt')
+        && isValidOptionalNumber(data, 'maxStudents', 1, 10000)
+        && isValidOptionalUrl(data, 'recordingUrl', 2048)
+        && isValidOptionalString(data, 'notes', 0, 5000)
+        && isValidOptionalBool(data, 'allowChat')
+        && isValidOptionalBool(data, 'allowScreenShare')
+        && isValidOptionalBool(data, 'allowMic')
+        && isValidOptionalBool(data, 'isRecording')
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidMessage(data) {
+      return hasRequiredFields(data, ['senderId', 'text'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'senderId', 'senderName', 'senderRole', 'text',
+          'type', 'codeLang', 'createdAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.senderId, 1, 128)
+        && validString(data.text, 1, 1000)
+        && isValidOptionalString(data, 'senderName', 1, 100)
+        && isValidClaimedRole(data, 'senderRole')
+        && (!('type' in data) || data.type in ['text', 'system', 'question', 'code'])
+        && isValidOptionalString(data, 'codeLang', 1, 40)
+        && isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidAttendance(data, uid) {
+      return hasRequiredFields(data, ['uid'])
+        && hasOnlyAllowedFields(data, [
+          'uid', 'name', 'displayName', 'email', 'role', 'status',
+          'joinedAt', 'leftAt', 'lastSeenAt', 'durationSec', 'note',
+          'markedBy', 'createdAt', 'updatedAt'
+        ])
+        && validString(data.uid, 1, 128)
+        && data.uid == uid
+        && isValidOptionalString(data, 'name', 1, 100)
+        && isValidOptionalString(data, 'displayName', 1, 100)
+        && isValidOptionalEmail(data, 'email')
+        && isValidClaimedRole(data, 'role')
+        && (!('status' in data)
+            || data.status in ['present', 'absent', 'late', 'excused', 'joined', 'left'])
+        && isValidOptionalNullableTimestamp(data, 'joinedAt')
+        && isValidOptionalNullableTimestamp(data, 'leftAt')
+        && isValidOptionalNullableTimestamp(data, 'lastSeenAt')
+        && isValidOptionalNumber(data, 'durationSec', 0, 86400)
+        && isValidOptionalString(data, 'note', 0, 500)
+        && isValidOptionalString(data, 'markedBy', 1, 128)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidPeer(data) {
+      return hasRequiredFields(data, ['uid'])
+        && hasOnlyAllowedFields(data, [
+          'uid', 'peerId', 'name', 'displayName', 'role',
+          'micOn', 'camOn', 'maskOn', 'screenOn',
+          'audioEnabled', 'videoEnabled', 'screenSharing', 'handRaised',
+          'mask', 'lastSeen', 'joinedAt', 'lastSeenAt', 'createdAt', 'updatedAt'
+        ])
+        && validString(data.uid, 1, 128)
+        && isValidOptionalString(data, 'peerId', 1, 128)
+        && isValidOptionalString(data, 'name', 1, 100)
+        && isValidOptionalString(data, 'displayName', 1, 100)
+        && isValidClaimedRole(data, 'role')
+        && isValidOptionalBool(data, 'micOn')
+        && isValidOptionalBool(data, 'camOn')
+        && isValidOptionalBool(data, 'maskOn')
+        && isValidOptionalBool(data, 'screenOn')
+        && isValidOptionalBool(data, 'audioEnabled')
+        && isValidOptionalBool(data, 'videoEnabled')
+        && isValidOptionalBool(data, 'screenSharing')
+        && isValidOptionalBool(data, 'handRaised')
+        && isValidOptionalString(data, 'mask', 0, 80)
+        && isValidOptionalTimestamp(data, 'lastSeen')
+        && isValidOptionalTimestamp(data, 'joinedAt')
+        && isValidOptionalTimestamp(data, 'lastSeenAt')
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidIceCandidateMap(cand) {
+      return cand is map
+        && cand.keys().hasOnly(['candidate', 'sdpMid', 'sdpMLineIndex', 'usernameFragment'])
+        && isValidOptionalString(cand, 'candidate', 0, 4096)
+        && (!('sdpMid' in cand) || cand.sdpMid == null || validString(cand.sdpMid, 0, 64))
+        && (!('sdpMLineIndex' in cand) || cand.sdpMLineIndex == null
+            || (cand.sdpMLineIndex is number && cand.sdpMLineIndex >= 0 && cand.sdpMLineIndex <= 1024))
+        && (!('usernameFragment' in cand) || cand.usernameFragment == null
+            || validString(cand.usernameFragment, 0, 256));
+    }
+
+    function isValidSignalPayload(payload) {
+      return payload is map
+        && payload.keys().hasOnly([
+          'type', 'sdp', 'candidate', 'sdpMid', 'sdpMLineIndex',
+          'usernameFragment', 'reason'
+        ])
+        && isValidOptionalString(payload, 'type', 1, 32)
+        && isValidOptionalString(payload, 'sdp', 0, 65536)
+        && (!('candidate' in payload) || payload.candidate == null
+            || validString(payload.candidate, 0, 4096)
+            || isValidIceCandidateMap(payload.candidate))
+        && (!('sdpMid' in payload) || payload.sdpMid == null
+            || validString(payload.sdpMid, 0, 64))
+        && (!('sdpMLineIndex' in payload) || payload.sdpMLineIndex == null
+            || (payload.sdpMLineIndex is number && payload.sdpMLineIndex >= 0 && payload.sdpMLineIndex <= 1024))
+        && (!('usernameFragment' in payload) || payload.usernameFragment == null
+            || validString(payload.usernameFragment, 0, 256))
+        && isValidOptionalString(payload, 'reason', 0, 200);
+    }
+
+    function isValidSignal(data, classId) {
+      return hasRequiredFields(data, ['fromUid', 'toUid', 'type'])
+        && hasOnlyAllowedFields(data, [
+          'kind', 'classId', 'fromUid', 'toUid', 'fromPeerId', 'toPeerId',
+          'type', 'sdp', 'candidate', 'payload', 'senderInfo', 'createdAt'
+        ])
+        && (!('kind' in data) || data.kind == 'signal')
+        && (!('classId' in data) || data.classId == classId)
+        && validString(data.fromUid, 1, 128)
+        && validString(data.toUid, 1, 128)
+        && isValidOptionalString(data, 'fromPeerId', 1, 128)
+        && isValidOptionalString(data, 'toPeerId', 1, 128)
+        && data.type in ['offer', 'answer', 'ice', 'bye']
+        && isValidOptionalString(data, 'sdp', 0, 65536)
+        && (!('candidate' in data) || data.candidate == null
+            || validString(data.candidate, 0, 4096)
+            || isValidIceCandidateMap(data.candidate))
+        && (!('payload' in data) || isValidSignalPayload(data.payload))
+        && (!('senderInfo' in data)
+            || (data.senderInfo is map
+                && isValidPeer(data.senderInfo)
+                && data.senderInfo.uid == data.fromUid))
+        && isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidMaterial(data) {
+      return hasRequiredFields(data, ['title'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'title', 'description', 'courseId', 'courseTitle', 'category',
+          'type', 'url', 'fileUrl', 'storagePath', 'fileName', 'mimeType',
+          'fileSize', 'sizeBytes', 'durationSec', 'uploadedBy', 'uploadedByName',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.title, 2, 160)
+        && isValidOptionalString(data, 'description', 0, 2000)
+        && isValidOptionalString(data, 'courseId', 1, 128)
+        && isValidOptionalString(data, 'courseTitle', 1, 140)
+        && isValidOptionalString(data, 'category', 1, 60)
+        && (!('type' in data)
+            || data.type in ['pdf', 'video', 'notes', 'slides', 'link', 'code', 'recording', 'other'])
+        && isValidOptionalUrl(data, 'url', 2048)
+        && isValidOptionalUrl(data, 'fileUrl', 2048)
+        && (!('storagePath' in data)
+            || data.storagePath == ''
+            || (validString(data.storagePath, 1, 500)
+                && !data.storagePath.matches('.*\\.\\..*')))
+        && isValidOptionalString(data, 'fileName', 0, 200)
+        && isValidOptionalString(data, 'mimeType', 0, 120)
+        && isValidOptionalNumber(data, 'fileSize', 0, 629145600)
+        && isValidOptionalNumber(data, 'sizeBytes', 0, 629145600)
+        && isValidOptionalNumber(data, 'durationSec', 0, 86400)
+        && isValidOptionalString(data, 'uploadedBy', 1, 128)
+        && isValidOptionalString(data, 'uploadedByName', 1, 100)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidSubmission(data) {
+      return hasRequiredFields(data, ['studentId', 'title', 'status'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'studentId', 'studentName', 'title', 'status', 'courseId',
+          'courseTitle', 'classId', 'assignmentId', 'description', 'notes',
+          'code', 'language', 'repoUrl', 'url', 'fileUrl', 'storagePath',
+          'fileName', 'fileSize', 'mimeType', 'score', 'maxScore', 'marks',
+          'maxMarks', 'grade', 'feedback', 'gradedBy', 'gradedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.studentId, 1, 128)
+        && isValidOptionalString(data, 'studentName', 1, 100)
+        && validString(data.title, 2, 160)
+        && data.status in ['submitted', 'reviewed', 'graded', 'resubmit']
+        && isValidOptionalString(data, 'courseId', 1, 128)
+        && isValidOptionalString(data, 'courseTitle', 1, 140)
+        && isValidOptionalString(data, 'classId', 1, 128)
+        && isValidOptionalString(data, 'assignmentId', 1, 128)
+        && isValidOptionalString(data, 'description', 0, 3000)
+        && isValidOptionalString(data, 'notes', 0, 3000)
+        && isValidOptionalString(data, 'code', 0, 50000)
+        && isValidOptionalString(data, 'language', 1, 40)
+        && isValidOptionalUrl(data, 'repoUrl', 2048)
+        && isValidOptionalUrl(data, 'url', 2048)
+        && isValidOptionalUrl(data, 'fileUrl', 2048)
+        && (!('storagePath' in data)
+            || data.storagePath == ''
+            || (validString(data.storagePath, 1, 500)
+                && data.storagePath.matches('^homework/' + data.studentId + '/.*')
+                && !data.storagePath.matches('.*\\.\\..*')))
+        && isValidOptionalString(data, 'fileName', 0, 200)
+        && isValidOptionalNumber(data, 'fileSize', 0, 20971520)
+        && isValidOptionalString(data, 'mimeType', 0, 120)
+        && isValidOptionalNullableNumber(data, 'score', 0, 10000)
+        && isValidOptionalNullableNumber(data, 'maxScore', 1, 10000)
+        && (!('score' in data) || !('maxScore' in data)
+            || data.score == null || data.maxScore == null
+            || data.score <= data.maxScore)
+        && isValidOptionalNullableNumber(data, 'marks', 0, 10000)
+        && isValidOptionalNullableNumber(data, 'maxMarks', 1, 10000)
+        && (!('marks' in data) || !('maxMarks' in data)
+            || data.marks == null || data.maxMarks == null
+            || data.marks <= data.maxMarks)
+        && (!('grade' in data) || data.grade == null || validString(data.grade, 0, 16))
+        && (!('feedback' in data) || data.feedback == null || validString(data.feedback, 0, 3000))
+        && isValidOptionalString(data, 'gradedBy', 1, 128)
+        && isValidOptionalNullableTimestamp(data, 'gradedAt')
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidResult(data) {
+      return hasRequiredFields(data, ['studentId'])
+        && (
+          ('title' in data && validString(data.title, 2, 160))
+          || ('testTitle' in data && validString(data.testTitle, 2, 160))
+        )
+        && hasOnlyAllowedFields(data, [
+          'id', 'studentId', 'studentName', 'title', 'testTitle',
+          'courseId', 'courseTitle', 'submissionId', 'examType',
+          'score', 'maxScore', 'marks', 'maxMarks', 'percentage',
+          'grade', 'status', 'remarks', 'feedback',
+          'publishedBy', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.studentId, 1, 128)
+        && isValidOptionalString(data, 'studentName', 1, 100)
+        && isValidOptionalString(data, 'title', 2, 160)
+        && isValidOptionalString(data, 'testTitle', 2, 160)
+        && isValidOptionalString(data, 'courseId', 1, 128)
+        && isValidOptionalString(data, 'courseTitle', 1, 140)
+        && isValidOptionalString(data, 'submissionId', 1, 128)
+        && isValidOptionalString(data, 'examType', 1, 60)
+        && isValidOptionalNumber(data, 'score', 0, 10000)
+        && isValidOptionalNumber(data, 'maxScore', 1, 10000)
+        && (!('score' in data) || !('maxScore' in data) || data.score <= data.maxScore)
+        && isValidOptionalNumber(data, 'marks', 0, 10000)
+        && isValidOptionalNumber(data, 'maxMarks', 1, 10000)
+        && (!('marks' in data) || !('maxMarks' in data) || data.marks <= data.maxMarks)
+        && isValidOptionalNumber(data, 'percentage', 0, 100)
+        && isValidOptionalString(data, 'grade', 1, 16)
+        && (!('status' in data)
+            || data.status in ['pass', 'fail', 'pending', 'graded', 'published'])
+        && isValidOptionalString(data, 'remarks', 0, 2000)
+        && isValidOptionalString(data, 'feedback', 0, 2000)
+        && isValidOptionalString(data, 'publishedBy', 1, 128)
+        && isValidOptionalString(data, 'createdBy', 1, 128)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidAnnouncement(data) {
+      return hasRequiredFields(data, ['title'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'title', 'body', 'message', 'content', 'category',
+          'courseId', 'priority', 'pinned', 'authorId', 'authorName',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidOptionalString(data, 'id', 1, 128)
+        && validString(data.title, 2, 160)
+        && isValidOptionalString(data, 'body', 0, 5000)
+        && isValidOptionalString(data, 'message', 0, 5000)
+        && isValidOptionalString(data, 'content', 0, 5000)
+        && isValidOptionalString(data, 'category', 1, 60)
+        && isValidOptionalString(data, 'courseId', 1, 128)
+        && (!('priority' in data) || data.priority in ['low', 'normal', 'high', 'urgent'])
+        && isValidOptionalBool(data, 'pinned')
+        && isValidOptionalString(data, 'authorId', 1, 128)
+        && isValidOptionalString(data, 'authorName', 1, 100)
+        && isValidOptionalTimestamp(data, 'createdAt')
+        && isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // /users/{uid}
+    // ===============================================================
+    match /users/{uid} {
+      // Owners read their own profile; teachers/admins can view student roster.
+      allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
+
+      // Self-registration is strictly locked to role == 'student' (no self-escalation).
+      // Existing admins may create user documents with any valid role.
+      allow create: if isSignedIn()
+        && isValidUser(request.resource.data, uid)
+        && (
+          (
+            request.auth.uid == uid
+            && request.resource.data.uid == uid
+            && request.resource.data.role == 'student'
+            && validString(request.resource.data.name, 1, 100)
+            && validString(request.resource.data.email, 3, 180)
+            && (
+              !('email' in request.auth.token)
+              || !(request.auth.token.email is string)
+              || request.resource.data.email.lower() == request.auth.token.email.lower()
+            )
+          )
+          || isAdmin()
+        );
+
+      // Owners can update ONLY non-privileged profile fields (never role/uid/email/createdAt).
+      // Admins can update ONLY role, name, and updatedAt.
+      allow update: if isSignedIn()
+        && isValidUser(request.resource.data, uid)
+        && areImmutableFieldsUnchanged(['uid', 'email', 'createdAt'])
+        && (
+          (
+            request.auth.uid == uid
+            && onlyKeysChanged(['name', 'enrolledCourses', 'bio', 'updatedAt'])
+            && areImmutableFieldsUnchanged(['role'])
+          )
+          || (
+            isAdmin()
+            && onlyKeysChanged(['role', 'name', 'updatedAt'])
+            && isValidRole(request.resource.data.role)
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // /courses/{courseId} — Public Course Catalog (NO PII)
+    // ===============================================================
+    match /courses/{courseId} {
+      allow read: if true;
+
+      allow create: if isTeacher()
+        && isValidCourse(request.resource.data)
+        && (!('createdBy' in request.resource.data)
+            || request.resource.data.createdBy == request.auth.uid);
+
+      allow update: if isTeacher()
+        && isValidCourse(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt', 'createdBy']);
+
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // /classes/{classId} — Live / Scheduled Classroom Sessions
+    // ===============================================================
+    match /classes/{classId} {
+      allow read: if isSignedIn();
+
+      allow create: if isTeacher()
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.status in ['scheduled', 'live', 'ended']
+        && validString(request.resource.data.title, 2, 140)
+        && isValidClass(request.resource.data);
+
+      allow update: if isValidClass(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt'])
+        && (
+          isAdmin()
+          || (
+            isTeacher()
+            && resource.data.teacherId == request.auth.uid
+            && request.resource.data.teacherId == resource.data.teacherId
+          )
+        );
+
+      allow delete: if isAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid);
+
+      // -------------------------------------------------------------
+      // /classes/{classId}/messages/{messageId} — Classroom Chat
+      // -------------------------------------------------------------
+      match /messages/{messageId} {
+        allow read: if isSignedIn();
+
+        allow create: if isSignedIn()
+          && parentClassExists(classId)
+          && request.resource.data.senderId == request.auth.uid
+          && validString(request.resource.data.text, 1, 1000)
+          && isValidMessage(request.resource.data);
+
+        allow update: if false;
+
+        allow delete: if isAdmin() || isClassTeacher(classId);
+      }
+
+      // -------------------------------------------------------------
+      // /classes/{classId}/attendance/{uid} — Class Attendance
+      // -------------------------------------------------------------
+      match /attendance/{uid} {
+        allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
+
+        allow create: if isSignedIn()
+          && parentClassExists(classId)
+          && isValidAttendance(request.resource.data, uid)
+          && (
+            isTeacher()
+            || (
+              request.auth.uid == uid
+              && request.resource.data.uid == uid
+              && (!('status' in request.resource.data)
+                  || request.resource.data.status in ['present', 'joined', 'left'])
+              && !('note' in request.resource.data)
+              && !('markedBy' in request.resource.data)
+            )
+          );
+
+        allow update: if isSignedIn()
+          && isValidAttendance(request.resource.data, uid)
+          && areImmutableFieldsUnchanged(['uid', 'createdAt'])
+          && (
+            isTeacher()
+            || (
+              request.auth.uid == uid
+              && resource.data.uid == uid
+              && request.resource.data.uid == uid
+              && areImmutableFieldsUnchanged(['status', 'note', 'markedBy'])
+            )
+          );
+
+        allow delete: if isAdmin();
+      }
+
+      // -------------------------------------------------------------
+      // /classes/{classId}/peers/{peerId} — Active WebRTC Peers
+      // -------------------------------------------------------------
+      match /peers/{peerId} {
+        allow read: if isSignedIn();
+
+        allow create: if isSignedIn()
+          && parentClassExists(classId)
+          && request.resource.data.uid == request.auth.uid
+          && isValidPeer(request.resource.data);
+
+        // Checks BOTH existing resource.data.uid and incoming request.resource.data.uid
+        // to prevent peer document hijacking.
+        allow update: if isSignedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && areImmutableFieldsUnchanged(['uid', 'createdAt'])
+          && isValidPeer(request.resource.data);
+
+        allow delete: if isSignedIn()
+          && (resource.data.uid == request.auth.uid || isTeacher());
+      }
+
+      // -------------------------------------------------------------
+      // /classes/{classId}/signals/{signalId} — WebRTC Signaling
+      // -------------------------------------------------------------
+      match /signals/{signalId} {
+        allow read: if isSignedIn()
+          && (resource.data.fromUid == request.auth.uid
+              || resource.data.toUid == request.auth.uid);
+
+        allow create: if isSignedIn()
+          && parentClassExists(classId)
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.type in ['offer', 'answer', 'ice', 'bye']
+          && isValidSignal(request.resource.data, classId);
+
+        allow update: if false;
+
+        allow delete: if isSignedIn()
+          && (resource.data.fromUid == request.auth.uid
+              || resource.data.toUid == request.auth.uid
+              || isTeacher());
+      }
+    }
+
+    // ===============================================================
+    // /materials/{materialId} — Notes, PDFs, Slides & Recordings Meta
+    // ===============================================================
+    match /materials/{materialId} {
+      allow read: if isSignedIn();
+
+      allow create: if isTeacher()
+        && validString(request.resource.data.title, 2, 160)
+        && isValidMaterial(request.resource.data)
+        && (!('uploadedBy' in request.resource.data)
+            || request.resource.data.uploadedBy == request.auth.uid);
+
+      allow update: if isTeacher()
+        && validString(request.resource.data.title, 2, 160)
+        && isValidMaterial(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt', 'uploadedBy']);
+
+      allow delete: if isTeacher();
+    }
+
+    // ===============================================================
+    // /submissions/{submissionId} — Student Homework Submissions
+    // ===============================================================
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn()
+        && (resource.data.studentId == request.auth.uid || isTeacher());
+
+      allow create: if isSignedIn()
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && validString(request.resource.data.title, 2, 160)
+        && isValidSubmission(request.resource.data)
+        && (!('score' in request.resource.data) || request.resource.data.score == null)
+        && (!('maxScore' in request.resource.data) || request.resource.data.maxScore == null)
+        && (!('marks' in request.resource.data) || request.resource.data.marks == null)
+        && (!('maxMarks' in request.resource.data) || request.resource.data.maxMarks == null)
+        && (!('grade' in request.resource.data) || request.resource.data.grade == null || request.resource.data.grade == '')
+        && (!('feedback' in request.resource.data) || request.resource.data.feedback == null || request.resource.data.feedback == '')
+        && !('gradedBy' in request.resource.data)
+        && (!('gradedAt' in request.resource.data) || request.resource.data.gradedAt == null);
+
+      // Grading only — teachers cannot alter the student's ownership or submitted work.
+      allow update: if isTeacher()
+        && isValidSubmission(request.resource.data)
+        && onlyKeysChanged([
+          'status', 'score', 'maxScore', 'marks', 'maxMarks',
+          'grade', 'feedback', 'gradedBy', 'gradedAt', 'updatedAt'
+        ])
+        && areImmutableFieldsUnchanged([
+          'studentId', 'createdAt', 'title', 'url', 'fileUrl', 'storagePath', 'fileName'
+        ]);
+
+      allow delete: if isAdmin()
+        || (isSignedIn()
+            && resource.data.studentId == request.auth.uid
+            && resource.data.status == 'submitted');
+    }
+
+    // ===============================================================
+    // /results/{resultId} — Exam & Assignment Results
+    // ===============================================================
+    match /results/{resultId} {
+      allow read: if isSignedIn()
+        && (resource.data.studentId == request.auth.uid || isTeacher());
+
+      allow create: if isTeacher()
+        && isValidResult(request.resource.data)
+        && (!('createdBy' in request.resource.data)
+            || request.resource.data.createdBy == request.auth.uid);
+
+      allow update: if isTeacher()
+        && isValidResult(request.resource.data)
+        && areImmutableFieldsUnchanged(['studentId', 'createdAt', 'createdBy']);
+
+      allow delete: if isTeacher();
+    }
+
+    // ===============================================================
+    // /announcements/{announcementId} — Classroom Announcements
+    // ===============================================================
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+
+      allow create: if isTeacher()
+        && isValidAnnouncement(request.resource.data)
+        && (!('authorId' in request.resource.data)
+            || request.resource.data.authorId == request.auth.uid);
+
+      allow update: if isTeacher()
+        && isValidAnnouncement(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt', 'authorId']);
+
+      allow delete: if isTeacher();
+    }
+
+    // ===============================================================
+    // Default Deny Catch-All
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

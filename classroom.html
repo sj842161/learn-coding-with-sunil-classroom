@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Live Classroom | Learn Coding with Sunil</title>
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="classroom-body">
+  <header class="classroom-header">
+    <div class="classroom-meta">
+      <a class="brand" href="./dashboard.html" title="Back to Dashboard">
+        <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="SJ" width="32" height="32" style="width:32px;height:32px">
+      </a>
+      <div style="min-width:0">
+        <div class="classroom-title" id="class-header-title">Live Classroom</div>
+        <div class="flex items-center gap-2 text-sm text-muted">
+          <span class="mono" id="class-id-badge">Class: —</span>
+          <span class="hide-mobile" id="class-timer">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="badge badge-info hide-mobile" id="conn-status-badge">Ready</span>
+      <span class="badge badge-success" id="privacy-status-badge">Mask ON • Shielded</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="copy-invite-top" title="Copy join link">Copy Link</button>
+    </div>
+  </header>
+
+  <!-- Step 1: Pre-Join Privacy Camera & Black Ninja Mask Lobby -->
+  <section class="lobby-wrap" id="lobby-section" aria-labelledby="lobby-heading">
+    <div class="lobby-grid">
+      <div>
+        <div class="preview-stage">
+          <canvas id="lobby-canvas" width="960" height="540" aria-label="Masked camera preview"></canvas>
+          <div class="preview-overlay-badges">
+            <span class="badge badge-success" id="lobby-privacy-pill">Privacy Guard Active</span>
+            <span class="badge badge-info mono" id="lobby-fps-pill">AI Idle</span>
+          </div>
+          <div class="preview-overlay-bottom">
+            <button type="button" class="ctrl-btn" id="lobby-cam-btn">Camera ON</button>
+            <button type="button" class="ctrl-btn" id="lobby-mic-btn">Mic ON</button>
+            <button type="button" class="ctrl-btn active" id="lobby-mask-btn">Mask: ON</button>
+          </div>
+        </div>
+        <div class="mt-2">
+          <div class="flex justify-between text-sm text-secondary">
+            <span>Microphone level</span>
+            <span id="lobby-mic-status">Mic off</span>
+          </div>
+          <div class="mic-meter" aria-hidden="true"><div class="mic-meter-fill" id="lobby-mic-fill"></div></div>
+        </div>
+        <p class="field-hint mt-2">
+          <strong>Privacy Guarantee:</strong> Camera and microphone permissions are requested only when you click Camera ON or Mic ON. Your raw webcam video is processed locally on this device and NEVER sent to students while Black Ninja Mask is ON.
+        </p>
+      </div>
+
+      <aside class="card form-stack">
+        <div>
+          <span class="section-kicker" style="margin-bottom:4px">Pre-Join Setup</span>
+          <h1 id="lobby-heading" style="font-size:1.45rem">Check Your Mask &amp; Audio</h1>
+          <p class="text-sm text-secondary mt-2" id="lobby-class-info">Join live class with ID or private link.</p>
+        </div>
+
+        <div class="field">
+          <label for="lobby-class-id">Class ID</label>
+          <input type="text" id="lobby-class-id" placeholder="e.g. LCS-PY101" autocapitalize="characters">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <strong class="text-sm">Select Mask Style</strong>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;min-height:32px;padding:4px 10px">
+              Upload PNG
+              <input type="file" id="custom-mask-input" accept="image/png,image/webp,image/svg+xml" class="visually-hidden">
+            </label>
+          </div>
+          <div class="mask-picker-grid" id="lobby-mask-picker"></div>
+        </div>
+
+        <div class="field">
+          <label for="cal-scale">Mask Fit Size (<span id="cal-scale-val">100%</span>)</label>
+          <input type="range" id="cal-scale" min="0.8" max="1.35" step="0.02" value="1.0">
+        </div>
+
+        <div class="field">
+          <label for="cal-y">Mask Vertical Position (<span id="cal-y-val">0</span>)</label>
+          <input type="range" id="cal-y" min="-0.4" max="0.4" step="0.02" value="0">
+        </div>
+
+        <div class="toggle-row">
+          <label for="lobby-mirror-toggle" class="text-sm">Mirror preview</label>
+          <span class="toggle-switch">
+            <input type="checkbox" id="lobby-mirror-toggle" checked>
+            <span class="toggle-track"></span>
+          </span>
+        </div>
+
+        <div id="lobby-alert" class="form-alert" role="alert"></div>
+
+        <button type="button" class="btn btn-primary btn-lg w-full" id="join-class-btn">Join Live Class</button>
+        <a href="./dashboard.html" class="btn btn-ghost btn-sm w-full">← Back to Dashboard</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Step 2: Live WebRTC Classroom -->
+  <main class="classroom-main" id="live-section" hidden>
+    <section class="video-stage" aria-label="Live video stage">
+      <div class="video-grid" id="video-grid">
+        <div class="video-tile teacher-tile" id="local-tile">
+          <canvas id="live-local-canvas" width="960" height="540" aria-label="Your video feed"></canvas>
+          <div class="video-tile-label">
+            <span class="tile-pill" id="local-tile-name">You</span>
+            <span class="tile-pill" id="local-tile-privacy">Mask ON</span>
+          </div>
+        </div>
+      </div>
+      <div class="featured-strip" id="screen-strip" hidden></div>
+    </section>
+
+    <aside class="side-panel" id="side-panel" aria-label="Classroom tools">
+      <div class="panel-tabs" role="tablist">
+        <button type="button" class="panel-tab active" role="tab" data-panel-tab="chat" aria-selected="true">Chat</button>
+        <button type="button" class="panel-tab" role="tab" data-panel-tab="people" aria-selected="false">People (<span id="people-count">1</span>)</button>
+        <button type="button" class="panel-tab" role="tab" data-panel-tab="info" aria-selected="false">Info</button>
+      </div>
+
+      <div class="panel-body active" data-panel-body="chat">
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+          <label for="chat-input" class="visually-hidden">Type a message</label>
+          <input type="text" id="chat-input" maxlength="1000" placeholder="Ask a question…">
+          <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+      </div>
+
+      <div class="panel-body" data-panel-body="people">
+        <div id="participants-list" class="flex" style="flex-direction:column;gap:8px"></div>
+        <div id="teacher-attendance-box" hidden class="mt-3">
+          <button type="button" class="btn btn-secondary btn-sm w-full" id="export-attendance-btn">Save Attendance Snapshot</button>
+        </div>
+      </div>
+
+      <div class="panel-body" data-panel-body="info">
+        <div class="card" style="padding:14px;background:#0d1525">
+          <h3 class="card-title">Class Details</h3>
+          <p class="text-sm mt-2" id="info-class-title">—</p>
+          <p class="text-sm text-muted mt-2">Class ID: <strong class="mono text-cyan" id="info-class-id">—</strong></p>
+          <p class="text-sm text-muted mt-2">Signaling: <strong id="info-signaling">—</strong></p>
+          <p class="text-sm text-muted mt-2">Raw camera recording: <strong style="color:#34d399">Disabled (Never Stored)</strong></p>
+        </div>
+        <div class="field">
+          <label for="info-join-link">Private Join Link</label>
+          <input type="text" id="info-join-link" readonly class="mono text-sm">
+          <button type="button" class="btn btn-primary btn-sm mt-2" id="copy-invite-panel">Copy Join Link</button>
+        </div>
+        <div class="field">
+          <label>Quick Mask Switch</label>
+          <div class="mask-picker-grid" id="live-mask-picker"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="control-bar" id="live-controls" hidden>
+    <button type="button" class="ctrl-btn" id="ctrl-mic" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+      <span>Mic</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="ctrl-cam" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+      <span>Camera</span>
+    </button>
+    <button type="button" class="ctrl-btn active" id="ctrl-mask" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Mask ON</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="ctrl-screen" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>Share Screen</span>
+    </button>
+    <button type="button" class="ctrl-btn active" id="ctrl-panel" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button type="button" class="ctrl-btn danger" id="ctrl-leave">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Leave</span>
+    </button>
+    <button type="button" class="ctrl-btn danger" id="ctrl-end-class" hidden>
+      <span>End Lecture</span>
+    </button>
+  </footer>
+
+  <!-- Unfiltered Camera Safety Warning Dialog -->
+  <dialog id="mask-off-dialog" aria-labelledby="mask-off-title">
+    <div class="dialog-header">
+      <h2 id="mask-off-title">Disable Black Ninja Mask?</h2>
+    </div>
+    <div class="dialog-body">
+      <p>Turning off the Black Ninja Mask will display your <strong>unfiltered webcam feed</strong> on your preview and to anyone in this live class.</p>
+      <p class="text-sm text-secondary">For full identity privacy, keep the Black Ninja Mask ON at all times.</p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-primary" id="mask-off-cancel" autofocus>Keep Mask ON</button>
+      <button type="button" class="btn btn-danger" id="mask-off-confirm">Turn Mask OFF</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/classroom.js"></script>
+</body>
+</html>

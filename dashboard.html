@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Dashboard | Learn Coding with Sunil – Online Classroom</title>
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="backend-mode-banner" hidden></div>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Responsive Sidebar -->
+    <aside class="sidebar" id="dashboard-sidebar" aria-label="Dashboard Navigation">
+      <a class="brand" href="./index.html" style="padding:4px 6px">
+        <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="SJ" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-name">Learn Coding</span>
+          <span class="brand-sub">with Sunil</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="sidebar-section-label">Classroom</div>
+        <button type="button" class="sidebar-btn active" data-view="overview">Overview</button>
+        <button type="button" class="sidebar-btn" data-view="live-classes">Live Classes</button>
+        <button type="button" class="sidebar-btn" data-view="materials">Notes &amp; Recordings</button>
+        <button type="button" class="sidebar-btn" data-view="homework">Homework</button>
+        <button type="button" class="sidebar-btn" data-view="attendance">Attendance</button>
+        <button type="button" class="sidebar-btn" data-view="results">Test Results</button>
+        <button type="button" class="sidebar-btn" data-view="announcements">Announcements</button>
+
+        <div class="sidebar-section-label" data-staff-only hidden>Teaching</div>
+        <button type="button" class="sidebar-btn" data-view="mask-studio" data-staff-only hidden>Black Ninja Mask Test</button>
+
+        <div class="sidebar-section-label" data-admin-only hidden>Administration</div>
+        <button type="button" class="sidebar-btn" data-view="admin" data-admin-only hidden>Admin Panel</button>
+
+        <div class="sidebar-section-label">Quick Links</div>
+        <a class="sidebar-btn" href="./courses.html">All 8 Courses</a>
+        <a class="sidebar-btn" href="./studio.html">Full Mask Studio V3</a>
+      </nav>
+
+      <div class="sidebar-user">
+        <div>
+          <div class="sidebar-user-name" id="sidebar-user-name">Loading…</div>
+          <div class="sidebar-user-email" id="sidebar-user-email"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="badge badge-info" id="sidebar-role-badge">student</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="app-topbar-left">
+          <button type="button" class="btn btn-ghost btn-icon mobile-menu-btn" id="sidebar-toggle-btn" aria-label="Open navigation" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="app-topbar-title" id="topbar-title">Overview</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Switch theme"></button>
+          <a href="./classroom.html" class="btn btn-primary btn-sm">Join Live Class</a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- 1. Overview -->
+        <section class="dash-view active" data-view-panel="overview">
+          <div class="grid-4" id="overview-stats"></div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Join Class by ID</h2>
+                  <p class="card-subtitle">Enter a class code shared by Sunil Sanjay Jadhav.</p>
+                </div>
+              </div>
+              <form id="quick-join-form" class="flex gap-2 flex-wrap">
+                <label for="quick-join-id" class="visually-hidden">Class ID</label>
+                <input type="text" id="quick-join-id" placeholder="e.g. LCS-PY101" style="flex:1;min-width:160px" autocapitalize="characters" required>
+                <button type="submit" class="btn btn-primary">Open Lobby</button>
+              </form>
+              <div class="mt-4" id="overview-live-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Latest Announcements</h2>
+                  <p class="card-subtitle">Updates, schedules &amp; notices.</p>
+                </div>
+              </div>
+              <div id="overview-announcements" class="flex" style="flex-direction:column;gap:10px"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Your Enrolled Courses</h2>
+                <p class="card-subtitle">Explore all 8 tracks anytime from the Courses catalog.</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="./courses.html">Browse Courses</a>
+            </div>
+            <div class="grid-4" id="overview-courses"></div>
+          </article>
+        </section>
+
+        <!-- 2. Live Classes -->
+        <section class="dash-view" data-view-panel="live-classes">
+          <article class="card" data-staff-only hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Create Live Class</h2>
+                <p class="card-subtitle">Generates a unique Class ID and private token-protected join link.</p>
+              </div>
+            </div>
+            <form id="create-class-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="cls-title">Lecture Title</label>
+                  <input type="text" id="cls-title" placeholder="e.g. Python Loops & Functions Live Lab" required maxlength="140">
+                </div>
+                <div class="field">
+                  <label for="cls-course">Course</label>
+                  <select id="cls-course"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="cls-schedule">Scheduled Date &amp; Time</label>
+                  <input type="datetime-local" id="cls-schedule">
+                </div>
+                <div class="field">
+                  <label for="cls-status">Initial Status</label>
+                  <select id="cls-status">
+                    <option value="scheduled">Scheduled</option>
+                    <option value="live">Go Live Immediately</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Create Live Class</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">All Live &amp; Scheduled Classes</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Course</th>
+                    <th>Class ID</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="classes-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Notes, PDFs & Recorded Lectures -->
+        <section class="dash-view" data-view-panel="materials">
+          <article class="card" data-staff-only hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Upload Notes, PDF or Recorded Lecture</h2>
+                <p class="card-subtitle">Validated by file type and size (PDF/Notes ≤ 25 MB, Video ≤ 500 MB).</p>
+              </div>
+            </div>
+            <form id="upload-material-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="mat-title">Title</label>
+                  <input type="text" id="mat-title" placeholder="e.g. Java Collections Cheatsheet PDF" required>
+                </div>
+                <div class="field">
+                  <label for="mat-course">Course</label>
+                  <select id="mat-course"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="mat-type">Resource Type</label>
+                  <select id="mat-type">
+                    <option value="pdf">PDF Study Material</option>
+                    <option value="notes">Lecture Notes</option>
+                    <option value="video">Recorded Lecture (Video)</option>
+                    <option value="link">External Video / Doc Link</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mat-url">External HTTPS URL (optional)</label>
+                  <input type="url" id="mat-url" placeholder="https://...">
+                </div>
+              </div>
+              <div class="field">
+                <label for="mat-file">Upload File (PDF, Notes, ZIP, MP4/WebM)</label>
+                <input type="file" id="mat-file" accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg,.webp,.mp4,.webm,.ogg,.mov">
+              </div>
+              <div class="field">
+                <label for="mat-desc">Description</label>
+                <textarea id="mat-desc" placeholder="Brief summary of what students will learn…"></textarea>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Publish Resource</button></div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Study Materials &amp; Recorded Lectures</h2>
+            </div>
+            <div class="grid-2" id="materials-grid"></div>
+          </article>
+        </section>
+
+        <!-- 4. Homework -->
+        <section class="dash-view" data-view-panel="homework">
+          <article class="card" id="submit-hw-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Submit Homework</h2>
+                <p class="card-subtitle">Upload code files, PDFs, or ZIP archives (≤ 15 MB).</p>
+              </div>
+            </div>
+            <form id="homework-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="hw-title">Assignment Title</label>
+                  <input type="text" id="hw-title" placeholder="e.g. Week 2: C Pointer Exercises" required>
+                </div>
+                <div class="field">
+                  <label for="hw-course">Course</label>
+                  <select id="hw-course"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="hw-file">Attach Solution File</label>
+                <input type="file" id="hw-file" accept=".pdf,.txt,.zip,.c,.cpp,.py,.java,.js,.html,.css,.png,.jpg,.jpeg,.webp,.docx">
+              </div>
+              <div class="field">
+                <label for="hw-notes">Notes / Code Link</label>
+                <textarea id="hw-notes" placeholder="Summarize your solution or paste a GitHub repository link…"></textarea>
+              </div>
+              <div><button type="submit" class="btn btn-primary">Submit Homework</button></div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Submissions</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Assignment</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Score / Feedback</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="homework-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 5. Attendance -->
+        <section class="dash-view" data-view-panel="attendance">
+          <article class="card" data-staff-only hidden>
+            <div class="card-header">
+              <h2 class="card-title">Mark Student Attendance</h2>
+            </div>
+            <form id="attendance-mark-form" class="form-row" style="align-items:end">
+              <div class="field">
+                <label for="att-class">Class</label>
+                <select id="att-class"></select>
+              </div>
+              <div class="field">
+                <label for="att-student">Student</label>
+                <select id="att-student"></select>
+              </div>
+              <div class="field">
+                <label for="att-status">Status</label>
+                <select id="att-status">
+                  <option value="present">Present</option>
+                  <option value="late">Late</option>
+                  <option value="absent">Absent</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Attendance Records</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Recorded At</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 6. Test Results -->
+        <section class="dash-view" data-view-panel="results">
+          <article class="card" data-staff-only hidden>
+            <div class="card-header">
+              <h2 class="card-title">Publish Test Result</h2>
+            </div>
+            <form id="result-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="res-student">Student</label>
+                  <select id="res-student" required></select>
+                </div>
+                <div class="field">
+                  <label for="res-course">Course</label>
+                  <select id="res-course"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="res-title">Test / Quiz Title</label>
+                  <input type="text" id="res-title" placeholder="e.g. JavaScript Async Quiz" required>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="res-score">Score</label>
+                    <input type="number" id="res-score" min="0" step="0.5" value="40" required>
+                  </div>
+                  <div class="field">
+                    <label for="res-max">Max</label>
+                    <input type="number" id="res-max" min="1" value="50" required>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="res-remarks">Remarks</label>
+                <input type="text" id="res-remarks" placeholder="Feedback for the student">
+              </div>
+              <div><button type="submit" class="btn btn-primary">Publish Result</button></div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Test Results</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Score</th>
+                    <th>Grade</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 7. Announcements -->
+        <section class="dash-view" data-view-panel="announcements">
+          <article class="card" data-staff-only hidden>
+            <div class="card-header">
+              <h2 class="card-title">Post Announcement</h2>
+            </div>
+            <form id="announcement-form" class="form-stack">
+              <div class="form-row">
+                <div class="field">
+                  <label for="ann-title">Headline</label>
+                  <input type="text" id="ann-title" required placeholder="e.g. Weekend Live C++ Doubt Session">
+                </div>
+                <div class="field">
+                  <label for="ann-cat">Category</label>
+                  <select id="ann-cat">
+                    <option value="General">General</option>
+                    <option value="Schedule">Schedule</option>
+                    <option value="Exam">Exam</option>
+                    <option value="Homework">Homework</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ann-body">Message</label>
+                <textarea id="ann-body" required placeholder="Write announcement details…"></textarea>
+              </div>
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" id="ann-pinned"> Pin to top of dashboard
+              </label>
+              <div><button type="submit" class="btn btn-primary">Post Announcement</button></div>
+            </form>
+          </article>
+
+          <div id="announcements-list" class="flex" style="flex-direction:column;gap:14px"></div>
+        </section>
+
+        <!-- 8. Quick Black Ninja Mask Test Studio (Staff) -->
+        <section class="dash-view" data-view-panel="mask-studio" data-staff-only hidden>
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Black Ninja Mask Privacy Preview</h2>
+                <p class="card-subtitle">Test your mask locally before creating or starting a live class.</p>
+              </div>
+              <span class="badge badge-success" id="dash-mask-badge">Shield Ready</span>
+            </div>
+            <div class="lobby-grid" style="max-width:100%">
+              <div class="preview-stage">
+                <canvas id="dash-mask-canvas" width="960" height="540"></canvas>
+              </div>
+              <div class="form-stack">
+                <div class="flex gap-2 flex-wrap">
+                  <button type="button" class="btn btn-primary" id="dash-cam-btn">Enable Camera Preview</button>
+                  <button type="button" class="btn btn-secondary" id="dash-mask-toggle">Mask: ON</button>
+                </div>
+                <p class="text-sm text-secondary">
+                  The default matte-black cloth Ninja Mask covers nose, mouth, and chin while keeping your eyes visible. Raw webcam frames are NEVER uploaded or sent to students.
+                </p>
+                <a href="./classroom.html" class="btn btn-secondary">Open Full Live Classroom</a>
+                <a href="./studio.html" class="btn btn-ghost">Open SJ Face Mask Studio V3</a>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 9. Admin Panel -->
+        <section class="dash-view" data-view-panel="admin" data-admin-only hidden>
+          <div class="grid-3" id="admin-summary-cards"></div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Manage Users (Students &amp; Teachers)</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Change Role</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Manage Courses</h2>
+            </div>
+            <form id="admin-course-form" class="form-stack mb-2">
+              <div class="form-row">
+                <div class="field">
+                  <label for="ac-title">Course Title</label>
+                  <input type="text" id="ac-title" placeholder="e.g. Data Structures in C++" required>
+                </div>
+                <div class="field">
+                  <label for="ac-cat">Category</label>
+                  <input type="text" id="ac-cat" placeholder="e.g. Systems & Core" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="ac-level">Level</label>
+                  <input type="text" id="ac-level" value="Intermediate">
+                </div>
+                <div class="field">
+                  <label for="ac-dur">Duration</label>
+                  <input type="text" id="ac-dur" value="8 Weeks">
+                </div>
+              </div>
+              <div class="field">
+                <label for="ac-summary">Summary</label>
+                <input type="text" id="ac-summary" required placeholder="Short course description">
+              </div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Add Course</button></div>
+            </form>
+            <div class="table-wrap mt-3">
+              <table>
+                <thead>
+                  <tr><th>Course</th><th>Category</th><th>Level</th><th>Action</th></tr>
+                </thead>
+                <tbody id="admin-courses-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Backend &amp; Security Configuration</h2>
+            </div>
+            <p class="text-sm text-secondary" id="admin-backend-status"></p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Media / Resource Viewer Dialog -->
+  <dialog id="viewer-dialog" closedby="any" aria-labelledby="viewer-title">
+    <div class="dialog-header">
+      <h2 id="viewer-title">Resource Preview</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog aria-label="Close preview">✕</button>
+    </div>
+    <div class="dialog-body" id="viewer-body"></div>
+  </dialog>
+
+  <!-- Grade Homework Dialog -->
+  <dialog id="grade-dialog" aria-labelledby="grade-title">
+    <div class="dialog-header">
+      <h2 id="grade-title">Grade Homework</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <form id="grade-form" class="dialog-body">
+      <input type="hidden" id="grade-sub-id">
+      <div class="field">
+        <label for="grade-score">Score (0–100)</label>
+        <input type="number" id="grade-score" min="0" max="100" required>
+      </div>
+      <div class="field">
+        <label for="grade-feedback">Teacher Feedback</label>
+        <textarea id="grade-feedback" placeholder="Helpful feedback for the student…"></textarea>
+      </div>
+      <div class="flex justify-between gap-2">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Grade</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>

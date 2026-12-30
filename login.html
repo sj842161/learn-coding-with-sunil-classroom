@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Login | Learn Coding with Sunil – Online Classroom</title>
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="backend-mode-banner" hidden></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="SJ Logo" width="38" height="38">
+        <span class="brand-text">
+          <span class="brand-name">Learn Coding with Sunil</span>
+          <span class="brand-sub">Code • Learn • Grow</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch theme"></button>
+        <a class="btn btn-secondary btn-sm" href="./courses.html">Courses</a>
+        <a class="btn btn-primary btn-sm" href="./register.html">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <div class="auth-header">
+        <a class="brand" href="./index.html">
+          <img class="brand-logo" src="./assets/logo/sj-logo.svg" alt="" width="44" height="44">
+        </a>
+        <h1 id="login-heading">Welcome Back</h1>
+        <p>Sign in to access your online classroom, notes, and live sessions.</p>
+      </div>
+
+      <div id="login-alert" class="form-alert mb-2" role="alert" aria-live="polite"></div>
+
+      <form id="login-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="login-email">Email Address</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="you@example.com"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <div class="flex items-center justify-between">
+            <label for="login-password">Password</label>
+            <button type="button" id="forgot-password-btn" class="btn btn-ghost btn-sm" style="min-height:auto;padding:2px 6px;font-size:0.8rem">Forgot password?</button>
+          </div>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              autocomplete="current-password"
+              minlength="6"
+              placeholder="Enter your password"
+              required
+            >
+            <button type="button" class="password-toggle" data-password-toggle="login-password" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button id="login-submit" class="btn btn-primary w-full" type="submit">Sign In</button>
+      </form>
+
+      <div id="google-signin-wrap">
+        <button id="google-signin-btn" class="btn btn-secondary w-full mt-3" type="button" hidden>
+          Continue with Google
+        </button>
+      </div>
+
+      <p class="text-sm text-secondary mt-4" style="text-align:center">
+        New student? <a href="./register.html">Create your account</a>
+      </p>
+
+      <div id="local-demo-box" class="demo-box" hidden>
+        <strong>Local Preview Quick Access (Browser Only)</strong>
+        <p class="text-sm text-secondary mb-2">Firebase is not connected yet. Test Teacher/Admin or Student flows right away:</p>
+        <div class="demo-btns">
+          <button type="button" class="btn btn-secondary btn-sm" data-demo-fill="teacher">Fill Teacher / Admin</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-demo-fill="student">Fill Student</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initCommonUI } from './js/app.js';
+    import { initLoginPage } from './js/auth.js';
+
+    initCommonUI();
+    initLoginPage();
+  </script>
+</body>
+</html>
