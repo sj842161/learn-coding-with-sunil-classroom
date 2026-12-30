@@ -101,12 +101,18 @@ export async function initLoginPage() {
 
   const params = new URLSearchParams(window.location.search);
   const rawNext = params.get('next') || './dashboard.html';
-  // Prevent open-redirect attacks (including // and backslash tricks)
+  // Prevent open-redirect attacks AND preserve deployment subpath (e.g. GitHub Pages /repo-name/)
   let nextUrl = './dashboard.html';
   try {
-    if (!rawNext.includes('\\') && !rawNext.startsWith('//') && !rawNext.startsWith('.//')) {
-      const parsed = new URL(rawNext, window.location.origin);
-      if (parsed.origin === window.location.origin && /\.(html)$/i.test(parsed.pathname)) {
+    const trimmed = rawNext.trim();
+    if (!trimmed.includes('\\') && !trimmed.startsWith('//') && !trimmed.startsWith('.//')) {
+      const parsed = new URL(trimmed, window.location.href);
+      const baseDir = new URL('./', window.location.href).pathname;
+      if (
+        parsed.origin === window.location.origin &&
+        parsed.pathname.startsWith(baseDir) &&
+        /\.html$/i.test(parsed.pathname)
+      ) {
         nextUrl = `${parsed.pathname}${parsed.search}${parsed.hash}`;
       }
     }
